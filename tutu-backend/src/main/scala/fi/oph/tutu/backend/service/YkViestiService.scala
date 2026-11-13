@@ -21,10 +21,11 @@ class YkViestiService(
     userOid: String
   ): Boolean = {
     val saapuneet = ykViestiRepository.haeYkSaapuneetViestit(userOid)
-    val lahetetyt = ykViestiRepository.haeYkLahetetytViestit(userOid)
 
-    // Suodatetaan uudet saapuneet viestit
-    val uudetViestit = saapuneet.count(viesti => viesti.luettu.isEmpty)
+    // Suodatetaan uudet käyttäjälle saapuneet viestit
+    val uudetViestit = saapuneet.count(viesti => {
+      !viesti.luettu.contains(userOid) && viesti.vastaanottajaOid.contains(userOid)
+    })
 
     uudetViestit > 0
   }
