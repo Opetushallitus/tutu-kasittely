@@ -27,7 +27,16 @@ val paatostekstiTranslations = Map[String, String](
 
   "paatosteksti.tasoPaatosPerusteluBody" -> "<p>Opetushallitus on arvioinut hakijan tutkinnon{tutkintoNimi} vastaavan tasoltaan Suomessa suoritettavaa {koulu} korkeakoulututkintoa. Arvio perustuu siihen, että tutkintoon johtanut korkeakouluopintojen kokonaisuus vastaa laajuudeltaan, vaativuudeltaan ja suuntautumiseltaan {koulu}n korkeakoulututkintoon johtavaa korkeakouluopintojen kokonaisuutta.</p>",
 
-  "paatosteksti.tasoPaatos.myonteinen" -> "<p>Hakijan suorittama korkeakoulututkinto{tutkintoNimi} rinnastetaan Suomessa suoritettavaan {koulu}n korkeakoulututkintoon.</p>",
+  "paatosteksti.tasoPaatos.myonteinen" -> "<p>Hakijalla on kelpoisuus virkaan tai tehtävään, jonka kelpoisuusvaatimus on {koulu} korkeakoulututkinto.</p>",
+
+  "paatosteksti.tasoPaatosHeader" -> "<strong>Päätös kelpoisuudesta korkeakoulututkintoa edellyttävään tehtävään</strong>",
+
+  "paatosteksti.tutkintoTaso.ylempi.perusmuoto"          -> "ylempi",
+  "paatosteksti.tutkintoTaso.ylempi.partitiivi"          -> "ylempää",
+  "paatosteksti.tutkintoTaso.alempi.perusmuoto"          -> "alempi",
+  "paatosteksti.tutkintoTaso.alempi.partitiivi"          -> "alempaa",
+  "paatosteksti.tutkintoTaso.alempiTaiYlempi.perusmuoto" -> "alempi tai ylempi",
+  "paatosteksti.tutkintoTaso.alempiTaiYlempi.partitiivi" -> "alempaa tai ylempää",
 
   "paatosteksti.valitusoikeus" -> "<strong>Valitusoikeus</strong><p>Tähän päätökseen saa hakea muutosta valittamalla {hallintoOikeus}. Liitteenä olevasta valitusosoituksesta ilmenee valituksen määräaika ja se, miten muutosta haettaessa on meneteltävä.</p>",
 
