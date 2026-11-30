@@ -11,7 +11,7 @@ sealed abstract class OidValidator(val pattern: Pattern) {
 
 object HakemusOidValidator extends OidValidator(Pattern.compile("""^1\.2\.246\.562\.11\.\d+$"""))
 object UserOidValidator    extends OidValidator(Pattern.compile("""^1\.2\.246\.562\.24\.\d{11}$"""))
-object PersonOidValidator  extends OidValidator(Pattern.compile("""^1\.2\.246\.562\.(24|198)\.\d{11}$"""))
+object PersonOidValidator  extends OidValidator(Pattern.compile("""^1\.2\.246\.562\.(24|98|198|298)\.\d{11}$"""))
 
 sealed trait Oid {
   val s: String
