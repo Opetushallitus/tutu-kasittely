@@ -56,12 +56,21 @@ class YkViestiService(
     sortParam: Option[ListSortParam]
   ): Seq[YkViestiListItem] = {
     val saapuneetViestit = ykViestiRepository.haeYkSaapuneetViestit(userOid)
+    val lahetetytViestit = ykViestiRepository.haeYkLahetetytViestit(userOid)
 
     val ykViestiList = saapuneetViestit
       .filter(viesti => viesti.parentId.isEmpty)
       .flatMap { viesti =>
-        val status: ViestinTila = ViestinTila.vastattu
-        val olenLukenut         = viesti.luettu.contains(userOid)
+        val vastaukset = lahetetytViestit
+          .filter(_.parentId.contains(viesti.id))
+          .filter(_.lahettajaOid.contains(userOid))
+          .filter(_.tyyppi == YkViestiTyyppi.vastaus)
+        val status: ViestinTila = if (vastaukset.nonEmpty) {
+          ViestinTila.vastattu
+        } else {
+          ViestinTila.vastaamatta
+        }
+        val olenLukenut = viesti.luettu.contains(userOid)
         Some(
           YkViestiListItem(
             id = viesti.id,
