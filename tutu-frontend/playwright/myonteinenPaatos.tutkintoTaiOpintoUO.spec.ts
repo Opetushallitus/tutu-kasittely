@@ -20,6 +20,9 @@ const ERITYISOPETUKSEN_OPINNOT =
 const MONIALAISET_OPINNOT = 'Monialaiset opinnot';
 const VAKA_VALMIUS_OPINNOT =
   'Varhaiskasvatuksen tehtäviin ja esiopetukseen ammatillisia valmiuksia antavat opinnot';
+const VAKA_LASTENHOITAJA_OPINNOT = 'Vaka-lastenhoitajaopinnot';
+const KASVATUSTIETEELLINEN_ALA =
+  'Kasvatustieteellisen alan korkeakoulututkinto (kasvatustieteen kandidaatti, kasvatustieteen maisteri, kasvatustieteen lisensiaatti tai kasvatustieteen tohtori)';
 const MUU_OPINTOSUORITUS =
   'Muu opetustehtävään tai varhaiskasvatuksen tehtävään vaadittava korkeakoulun opintosuoritus';
 
@@ -144,7 +147,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Sovellettu tilanne', () => {
-  test('Sovellettu tilanne -dropdownissa kolme pedagogiset-vaihtoehtoa', async ({
+  test('Sovellettu tilanne -dropdownissa viisi pedagogiset-vaihtoehtoa', async ({
     page,
   }) => {
     await navigateToMyonteinenPaatosUOWithoutSovellettuTilanne(page);
@@ -154,7 +157,35 @@ test.describe('Sovellettu tilanne', () => {
       .click();
     await expect(
       page.locator('ul[role="listbox"] li[role="option"]:visible'),
-    ).toHaveCount(3);
+    ).toHaveCount(5);
+  });
+
+  test('Sovellettu tilanne -dropdownissa viisi vaka-lastenhoitaja-vaihtoehtoa', async ({
+    page,
+  }) => {
+    await navigateToSovellettuTilanneOfMyonteinenTutkintoTaiOpinto(
+      page,
+      VAKA_LASTENHOITAJA_OPINNOT,
+      undefined,
+      {
+        tutkintoTaiOpinto:
+          'hakemus.paatos.paatostyyppi.tiettyTutkintoTaiOpinnot.varhaiskasvatuksenLastenhoitajaOpinnot',
+      },
+    );
+
+    await page
+      .getByTestId('myonteinenPaatos-uo-sovellettuTilanne-select')
+      .click();
+    const options = page.locator(
+      'ul[role="listbox"] li[role="option"]:visible',
+    );
+    await expect(options).toHaveText([
+      'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.vakaLastenhoitaja 1',
+      'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.vakaLastenhoitaja 2',
+      'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.vakaLastenhoitaja 3',
+      'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.vakaLastenhoitaja 0',
+      'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.muuVakaLastenhoitaja',
+    ]);
   });
 
   test('Sovellettu tilanne -valinta lähettää PUT-kutsun oikeilla tiedoilla', async ({
@@ -1602,6 +1633,44 @@ test.describe('Vaka- ja esiopetuksen valmiusopinnot: täydentävien opintojen ai
                     taydentavatOpinnot: true,
                     taydentavienOpintojenAiheet: { teknologiakasvatus: true },
                   },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    );
+  });
+});
+
+test.describe('Kasvatustieteellinen ala: sovellettu tilanne', () => {
+  test('KM muu: tilannekuvaus tallennetaan', async ({ page }) => {
+    await navigateToSovellettuTilanneOfMyonteinenTutkintoTaiOpinto(
+      page,
+      KASVATUSTIETEELLINEN_ALA,
+      'muuKM',
+      {
+        sovellettuTilanne:
+          'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.muuKM',
+      },
+    );
+
+    await expectRequestData(
+      page,
+      PAATOS_URL,
+      page
+        .getByTestId('myonteinenPaatos-uo-muuTilannekuvaus-input')
+        .getByRole('textbox')
+        .first()
+        .fill('Tilannekuvaus'),
+      {
+        paatosTiedot: [
+          {
+            rinnastettavatTutkinnotTaiOpinnot: [
+              {
+                myonteisenPaatoksenLisavaatimukset: {
+                  sovellettuTilanne: 'muuKM',
+                  muuTilannekuvaus: 'Tilannekuvaus',
                 },
               },
             ],

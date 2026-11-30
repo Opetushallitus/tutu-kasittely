@@ -10,6 +10,7 @@ import {
   OPETETTAVAN_AINEEN_OPINNOT_KEY,
   OPETTAJAN_PEDAGOGISET_OPINNOT_KEY,
   SOSIAALI_JA_TERVEYSALAN_TUTKINTO_KEY,
+  VARHAISKASVATUKSEN_LASTENHOITAJA_OPINNOT_KEY,
   VARHAISKASVATUS_JA_ESIOPETUS_VALMIUS_OPINNOT_KEY,
 } from '@/src/app/hakemus/paatostiedot/constants';
 import {
@@ -36,6 +37,7 @@ export enum ResolvedEntity {
   sosiaaliJaTerveysAla,
   monialaisetOpinnot,
   ammatillisetValmiudet,
+  vakaLastenhoitajaOpinnot,
   muu,
 }
 
@@ -76,6 +78,10 @@ export const KEYWORDS_BY_TUTKINTO_TAI_OPINTO = [
     tutkintoTaiOpinto: ResolvedEntity.ammatillisetValmiudet,
     keyword: VARHAISKASVATUS_JA_ESIOPETUS_VALMIUS_OPINNOT_KEY,
   },
+  {
+    tutkintoTaiOpinto: ResolvedEntity.vakaLastenhoitajaOpinnot,
+    keyword: VARHAISKASVATUKSEN_LASTENHOITAJA_OPINNOT_KEY,
+  },
   { tutkintoTaiOpinto: ResolvedEntity.muu, keyword: '' },
 ];
 
@@ -85,6 +91,13 @@ export const resolveEntity = (tutkintoTaiOpinto?: string): ResolvedEntity =>
   )?.tutkintoTaiOpinto ?? ResolvedEntity.muu;
 
 export const MUU_SOVELLETTU_TILANNE = 'muu';
+export const MUU_KK_SOVELLETTU_TILANNE = 'muuKK';
+export const MUU_KM_SOVELLETTU_TILANNE = 'muuKM';
+const MUU_SOVELLETUT_TILANTEET = [
+  MUU_SOVELLETTU_TILANNE,
+  MUU_KK_SOVELLETTU_TILANNE,
+  MUU_KM_SOVELLETTU_TILANNE,
+];
 
 export const SOVELLETTU_TILANNE_BY_ENTITY: Record<
   ResolvedEntity,
@@ -113,6 +126,8 @@ export const SOVELLETTU_TILANNE_BY_ENTITY: Record<
     { value: 'pedagogiset1', tKey: 'pedagogiset', ordinal: '1' },
     { value: 'pedagogiset2', tKey: 'pedagogiset', ordinal: '2' },
     { value: 'pedagogiset3', tKey: 'pedagogiset', ordinal: '3' },
+    { value: 'pedagogiset0', tKey: 'pedagogiset', ordinal: '0' },
+    { value: MUU_SOVELLETTU_TILANNE, tKey: 'muuPedagogiset' },
   ],
   [ResolvedEntity.erityisopetus]: [
     { value: 'erityisopetus1', tKey: 'erityisopetus', ordinal: '1' },
@@ -122,22 +137,12 @@ export const SOVELLETTU_TILANNE_BY_ENTITY: Record<
   ],
   [ResolvedEntity.oppilasJaOpintoOhjaus]: [],
   [ResolvedEntity.kasvatustieteellinenAla]: [
-    { value: 'KK1' },
-    { value: 'KK2' },
-    { value: 'KM1' },
-    { value: 'KM1 + KK' },
-    { value: 'KM2A' },
-    { value: 'KM2A + KK' },
-    { value: 'KM2B' },
-    { value: 'KM2B + KK' },
-    { value: 'KM3' },
-    { value: 'KM3 + KK1 / KK2', tKey: 'KM3JaKK1TaiKK2' },
-    { value: 'KM4A' },
-    { value: 'KM4A + KK1 / KK2', tKey: 'KM4AJaKK1TaiKK2' },
-    { value: 'KM4B' },
-    { value: 'KM4B + KK1 / KK2', tKey: 'KM4BJaKK1TaiKK2' },
-    { value: 'KL' },
-    { value: 'KT' },
+    { value: 'KK0', tKey: 'KK', ordinal: '0' },
+    { value: 'KK1', tKey: 'KK', ordinal: '1' },
+    { value: 'KM0', tKey: 'KM', ordinal: '0' },
+    { value: 'KM1', tKey: 'KM', ordinal: '1' },
+    { value: MUU_KK_SOVELLETTU_TILANNE, tKey: 'muuKK' },
+    { value: MUU_KM_SOVELLETTU_TILANNE, tKey: 'muuKM' },
   ],
   [ResolvedEntity.sosiaaliJaTerveysAla]: [
     { value: 'sote1', tKey: 'sote', ordinal: '1' },
@@ -157,6 +162,13 @@ export const SOVELLETTU_TILANNE_BY_ENTITY: Record<
     { value: 'vaka3', tKey: 'vaka', ordinal: '3' },
     { value: 'vaka0', tKey: 'vaka', ordinal: '0' },
     { value: MUU_SOVELLETTU_TILANNE, tKey: 'muuVaka' },
+  ],
+  [ResolvedEntity.vakaLastenhoitajaOpinnot]: [
+    { value: 'vakaLastenhoitaja1', tKey: 'vakaLastenhoitaja', ordinal: '1' },
+    { value: 'vakaLastenhoitaja2', tKey: 'vakaLastenhoitaja', ordinal: '2' },
+    { value: 'vakaLastenhoitaja3', tKey: 'vakaLastenhoitaja', ordinal: '3' },
+    { value: 'vakaLastenhoitaja0', tKey: 'vakaLastenhoitaja', ordinal: '0' },
+    { value: MUU_SOVELLETTU_TILANNE, tKey: 'muuVakaLastenhoitaja' },
   ],
   [ResolvedEntity.muu]: [],
 };
@@ -192,6 +204,7 @@ export const EROT_KOULUTUKSESSA_BY_ENTITY: Record<
   [ResolvedEntity.sosiaaliJaTerveysAla]: eroModel(4),
   [ResolvedEntity.monialaisetOpinnot]: eroModel(2),
   [ResolvedEntity.ammatillisetValmiudet]: eroModel(2),
+  [ResolvedEntity.vakaLastenhoitajaOpinnot]: eroModel(2),
   [ResolvedEntity.muu]: undefined,
 };
 
@@ -213,6 +226,9 @@ const SOVELLETUT_TILANTEET_WO_EROT_BY_ENTITY: Partial<
   [ResolvedEntity.erityisopetus]: ['erityisopetus0'],
   [ResolvedEntity.monialaisetOpinnot]: ['monialaiset0'],
   [ResolvedEntity.ammatillisetValmiudet]: ['vaka0'],
+  [ResolvedEntity.opettajanPedagogisetOpinnot]: ['pedagogiset0'],
+  [ResolvedEntity.kasvatustieteellinenAla]: ['KK0', 'KM0'],
+  [ResolvedEntity.vakaLastenhoitajaOpinnot]: ['vakaLastenhoitaja0'],
 };
 
 export const shouldShowLisavalinnat = (
@@ -232,6 +248,9 @@ const ENTITIES_WITH_MUU_TILANNEKUVAUS = [
   ResolvedEntity.erityisopetus,
   ResolvedEntity.monialaisetOpinnot,
   ResolvedEntity.ammatillisetValmiudet,
+  ResolvedEntity.kasvatustieteellinenAla,
+  ResolvedEntity.opettajanPedagogisetOpinnot,
+  ResolvedEntity.vakaLastenhoitajaOpinnot,
 ];
 
 export const shouldShowTilannekuvaus = (
@@ -239,7 +258,8 @@ export const shouldShowTilannekuvaus = (
   sovellettuTilanne?: string | null,
 ) =>
   ENTITIES_WITH_MUU_TILANNEKUVAUS.includes(entity) &&
-  sovellettuTilanne === MUU_SOVELLETTU_TILANNE;
+  !!sovellettuTilanne &&
+  MUU_SOVELLETUT_TILANTEET.includes(sovellettuTilanne);
 
 export const shouldShowTaydentavienOpintojenAiheet = (entity: ResolvedEntity) =>
   entity === ResolvedEntity.ammatillisetValmiudet;
