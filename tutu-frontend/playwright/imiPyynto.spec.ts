@@ -1,151 +1,29 @@
 import { expect, test } from '@playwright/test';
 
-import { getHakemus } from '@/playwright/fixtures/hakemus1';
-import {
-  mockAsiakirjat,
-  mockBasicForHakemus,
-  mockLiitteet,
-  mockUser,
-} from '@/playwright/mocks';
-import { ImiPyynto } from '@/src/lib/types/hakemus';
+import { apSisalto } from '@/playwright/fixtures/perustelu1/_perusteluApSisalto';
+import { clickSaveAndWaitForPUT } from '@/playwright/helpers/saveHelpers';
+import { mockAll, mockGetAndPut } from '@/playwright/mocks';
 
-test.beforeEach(mockBasicForHakemus);
+test.beforeEach(mockAll);
 
-test('IMI-Pyynnön kentät toimivat oikein Kelpoisuus ammattiin -hakemukselle', async ({
-  page,
-}) => {
-  let callCount = 0;
-
-  await mockUser(page);
-  await mockLiitteet(page);
-
-  const hakemus = getHakemus();
-
-  await page.route(
-    '**/tutu-backend/api/hakemus/*/asiakirjat',
-    async (route) => {
-      callCount++;
-      const imiPyynto: ImiPyynto = {
-        imiPyynto: null,
+test('IMI-Pyynnön kentät toimivat oikein', async ({ page }) => {
+  mockGetAndPut(page, '**/tutu-backend/api/perustelu/*', {
+    id: 'mock-perustelu-id',
+    hakemusId: 'mock-hakemus-id',
+    uoRoSisalto: {},
+    apSisalto: {
+      ...apSisalto,
+      imiPyynto: {
         imiPyyntoNumero: null,
         imiPyyntoLahetetty: null,
         imiPyyntoVastattu: null,
-      };
-
-      const body = {
-        ...hakemus.asiakirja,
-        imiPyynto: imiPyynto,
-      };
-
-      if (callCount === 2) {
-        body.imiPyynto.imiPyynto = false;
-      }
-      if (callCount === 3) {
-        body.imiPyynto = imiPyynto;
-      }
-      if (callCount >= 4) {
-        body.imiPyynto.imiPyynto = true;
-      }
-      if (callCount >= 5) {
-        body.imiPyynto.imiPyyntoNumero = '123456';
-      }
-      if (callCount >= 6) {
-        body.imiPyynto.imiPyyntoLahetetty = new Date(
-          new Date().setDate(26),
-        ).toISOString();
-      }
-      if (callCount >= 7) {
-        body.imiPyynto.imiPyyntoVastattu = new Date(
-          new Date().setDate(26),
-        ).toISOString();
-      }
-
-      if (callCount < 8) {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(body),
-        });
-      } else {
-        await route.continue();
-      }
-    },
-  );
-
-  await page.route('**/tutu-backend/api/hakemus/*', async (route) => {
-    //callCount++;
-    const imiPyynto: ImiPyynto = {
-      imiPyynto: null,
-      imiPyyntoNumero: null,
-      imiPyyntoLahetetty: null,
-      imiPyyntoVastattu: null,
-    };
-
-    const body = {
-      ...hakemus,
-      asiakirja: {
-        ...hakemus.asiakirja,
-        imiPyynto: imiPyynto,
       },
-    };
-
-    if (callCount === 2) {
-      body.asiakirja.imiPyynto.imiPyynto = false;
-    }
-    if (callCount === 3) {
-      body.asiakirja.imiPyynto = imiPyynto;
-    }
-    if (callCount >= 4) {
-      body.asiakirja.imiPyynto.imiPyynto = true;
-    }
-    if (callCount >= 5) {
-      body.asiakirja.imiPyynto.imiPyyntoNumero = '123456';
-    }
-    if (callCount >= 6) {
-      body.asiakirja.imiPyynto.imiPyyntoLahetetty = new Date(
-        new Date().setDate(26),
-      ).toISOString();
-    }
-    if (callCount >= 7) {
-      body.asiakirja.imiPyynto.imiPyyntoVastattu = new Date(
-        new Date().setDate(26),
-      ).toISOString();
-    }
-
-    if (callCount < 8) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(body),
-      });
-    } else {
-      await route.continue();
-    }
+    },
   });
 
-  await page.goto(
-    '/tutu-frontend/hakemus/1.2.246.562.10.00000000001/asiakirjat',
-  );
-
-  await expect(page.getByTestId('imiPyynto-otsikko')).toBeVisible();
-
-  await expect(page.getByTestId('imiPyynto-radio-group')).toBeVisible();
-  const falseRadio = page.locator(
-    '[data-testid="imiPyynto-radio-group"] input[type="radio"][value="false"]',
-  );
-  await falseRadio.click();
-  await expect(falseRadio).toBeChecked();
-
-  await page.getByTestId('imiPyynto-radio-group-clear-button').click();
-  await expect(falseRadio).not.toBeChecked();
-  const trueRadio = page.locator(
-    '[data-testid="imiPyynto-radio-group"] input[type="radio"][value="true"]',
-  );
-  await trueRadio.click();
-  await expect(trueRadio).toBeChecked();
+  await page.goto('/tutu-frontend/hakemus/ap-perustelu-oid/perustelu/ap/');
 
   await expect(page.getByTestId('imiPyyntoNumero-input')).toBeVisible();
-  await expect(trueRadio).toBeChecked();
   await expect(page.getByTestId('imiPyyntoLahetetty-calendar')).toBeVisible();
   await expect(page.getByTestId('imiPyyntoVastattu-calendar')).toBeVisible();
 
@@ -154,6 +32,12 @@ test('IMI-Pyynnön kentät toimivat oikein Kelpoisuus ammattiin -hakemukselle', 
     .locator('input');
   await expect(numeroInput).toBeVisible();
   await numeroInput.fill('123456');
+
+  let request = await clickSaveAndWaitForPUT(page, '/perustelu/');
+  expect(request.postDataJSON()).toHaveProperty(
+    'apSisalto.imiPyynto.imiPyyntoNumero',
+    '123456',
+  );
 
   const lahetettyCalendar = page
     .getByTestId('imiPyyntoLahetetty-calendar')
@@ -170,6 +54,13 @@ test('IMI-Pyynnön kentät toimivat oikein Kelpoisuus ammattiin -hakemukselle', 
     .not.toBe(prevLahetetty);
   await expect(lahetettyCalendar).toHaveValue(/^26\.\d{2}\.\d{4}$/);
 
+  request = await clickSaveAndWaitForPUT(page, '/perustelu/');
+  let now = new Date();
+  let expectedDatePrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-25T`;
+  expect(request.postDataJSON().apSisalto.imiPyynto.imiPyyntoLahetetty).toMatch(
+    new RegExp(`^${expectedDatePrefix}\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$`),
+  );
+
   const vastattyCalendar = page
     .getByTestId('imiPyyntoVastattu-calendar')
     .locator('input');
@@ -183,38 +74,10 @@ test('IMI-Pyynnön kentät toimivat oikein Kelpoisuus ammattiin -hakemukselle', 
     .not.toBe(prevVastattu);
   await expect(vastattyCalendar).toHaveValue(/^26\.\d{2}\.\d{4}$/);
 
-  await expect(numeroInput).toHaveValue('123456');
-
-  // hyväksytään mikä tahansa päivämäärä, joten tarkistetaan vain formaatti
-  await expect(lahetettyCalendar).toHaveValue(/^\d{2}\.\d{2}\.\d{4}$/);
-  await expect(vastattyCalendar).toHaveValue(/^\d{2}\.\d{2}\.\d{4}$/);
-});
-
-test('IMI-Pyynnön kentät eivät ole näkyvissä Tutkinnon tason rinnastaminen -hakemukselle', async ({
-  page,
-}) => {
-  mockUser(page);
-  await mockLiitteet(page);
-  await mockAsiakirjat(page);
-  const hakemus = getHakemus();
-
-  await page.route('**/tutu-backend/api/hakemus/*', async (route) => {
-    const body = {
-      ...hakemus,
-      hakemusKoskee: 0,
-    };
-
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(body),
-    });
-  });
-
-  await page.goto(
-    '/tutu-frontend/hakemus/1.2.246.562.10.00000000001/asiakirjat',
+  request = await clickSaveAndWaitForPUT(page, '/perustelu/');
+  now = new Date();
+  expectedDatePrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-25T`;
+  expect(request.postDataJSON().apSisalto.imiPyynto.imiPyyntoVastattu).toMatch(
+    new RegExp(`^${expectedDatePrefix}\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$`),
   );
-
-  await expect(page.getByTestId('imiPyynto-otsikko')).toBeHidden();
-  await expect(page.getByTestId('imiPyynto-radio-group')).toBeHidden();
 });

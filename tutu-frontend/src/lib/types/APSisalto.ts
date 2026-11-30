@@ -1,3 +1,9 @@
+export type ImiPyynto = {
+  imiPyyntoNumero?: string | null;
+  imiPyyntoLahetetty?: string | null;
+  imiPyyntoVastattu?: string | null;
+};
+
 export type APSisalto = Partial<{
   lakiperusteToisessaJasenmaassaSaannelty?: boolean;
   lakiperustePatevyysLahtomaanOikeuksilla?: boolean;
@@ -13,6 +19,7 @@ export type APSisalto = Partial<{
   selvityksetAikaisemmanTapauksenAsiaTunnus?: string;
   selvityksetIlmeneeAsiakirjoista?: boolean;
   lisatietoja?: string;
+  imiPyynto?: ImiPyynto | null;
   IMIHalytysTarkastettu?: boolean;
   muutAPPerustelut?: string;
   SEUTArviointiTehty?: boolean;

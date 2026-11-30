@@ -11,22 +11,13 @@ import {
   kelpoisuuskoeFields,
   taydentavienOpintojenAiheetFields,
 } from '@/src/app/hakemus/paatostiedot/constants';
+import { IndentedStack } from '@/src/components/IndentedStack';
 import { TFunction } from '@/src/lib/localization/hooks/useTranslations';
 import {
   KelpoisuuskoeSisalto,
   KorvaavaToimenpide,
   TaydentavienOpintojenAiheet,
 } from '@/src/lib/types/paatos';
-
-const IndentedStack: React.FC<{
-  children: React.ReactNode | React.ReactNode[];
-}> = ({ children }) => {
-  return (
-    <Stack paddingLeft={3} paddingBottom={2} spacing={2}>
-      {children}
-    </Stack>
-  );
-};
 
 const kelpoisuuskoeLabel = (
   t: TFunction,

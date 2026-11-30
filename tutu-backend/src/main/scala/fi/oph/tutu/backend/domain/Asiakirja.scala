@@ -30,29 +30,6 @@ case class DbAsiakirja(
   )
   allekirjoituksetTarkistettuLisatiedot: Option[String],
   @(Schema @field)(
-    example = "false",
-    requiredMode = RequiredMode.NOT_REQUIRED
-  )
-  imiPyynto: Option[Boolean],
-  @(Schema @field)(
-    example = "122224",
-    requiredMode = RequiredMode.NOT_REQUIRED,
-    maxLength = 255
-  )
-  imiPyyntoNumero: Option[String],
-  @(Schema @field)(
-    example = "2025-06-14T10:59:47.597Z",
-    requiredMode = RequiredMode.NOT_REQUIRED,
-    maxLength = 50
-  )
-  imiPyyntoLahetetty: Option[LocalDateTime],
-  @(Schema @field)(
-    example = "2025-06-14T10:59:47.597Z",
-    requiredMode = RequiredMode.NOT_REQUIRED,
-    maxLength = 50
-  )
-  imiPyyntoVastattu: Option[LocalDateTime],
-  @(Schema @field)(
     example = "true",
     defaultValue = "false",
     requiredMode = RequiredMode.REQUIRED
@@ -126,12 +103,6 @@ case class DbAsiakirja(
 case class Asiakirja(
   allekirjoituksetTarkistettu: Boolean = false,
   allekirjoituksetTarkistettuLisatiedot: Option[String] = None,
-  imiPyynto: ImiPyynto = ImiPyynto(
-    imiPyynto = None,
-    imiPyyntoNumero = None,
-    imiPyyntoLahetetty = None,
-    imiPyyntoVastattu = None
-  ),
   alkuperaisetAsiakirjatSaatuNahtavaksi: Boolean = false,
   alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot: Option[String] = None,
   selvityksetSaatu: Boolean = false,
@@ -157,12 +128,6 @@ case class Asiakirja(
   ) = this(
     allekirjoituksetTarkistettu = dbAsiakirja.allekirjoituksetTarkistettu,
     allekirjoituksetTarkistettuLisatiedot = dbAsiakirja.allekirjoituksetTarkistettuLisatiedot,
-    imiPyynto = ImiPyynto(
-      imiPyynto = dbAsiakirja.imiPyynto,
-      imiPyyntoNumero = dbAsiakirja.imiPyyntoNumero,
-      imiPyyntoLahetetty = dbAsiakirja.imiPyyntoLahetetty,
-      imiPyyntoVastattu = dbAsiakirja.imiPyyntoVastattu
-    ),
     alkuperaisetAsiakirjatSaatuNahtavaksi = dbAsiakirja.alkuperaisetAsiakirjatSaatuNahtavaksi,
     alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot = dbAsiakirja.alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot,
     selvityksetSaatu = dbAsiakirja.selvityksetSaatu,
@@ -235,15 +200,6 @@ class AsiakirjaDeserializer extends JsonDeserializer[Asiakirja] {
         case _ => None
       }
 
-      // Parse nested complex objects using their custom deserializers
-      val imiPyynto = Option(node.get("imiPyynto")) match {
-        case Some(jsonNode) if !jsonNode.isNull =>
-          val deserializer = new ImiPyyntoDeserializer()
-          deserializer.deserialize(jsonNode.traverse(p.getCodec), ctxt)
-        case _ =>
-          ImiPyynto(imiPyynto = None, imiPyyntoNumero = None, imiPyyntoLahetetty = None, imiPyyntoVastattu = None)
-      }
-
       val valmistumisenVahvistus = Option(node.get("valmistumisenVahvistus")) match {
         case Some(jsonNode) if !jsonNode.isNull =>
           val deserializer = new ValmistumisenVahvistusDeserializer()
@@ -293,7 +249,6 @@ class AsiakirjaDeserializer extends JsonDeserializer[Asiakirja] {
       Asiakirja(
         allekirjoituksetTarkistettu = allekirjoituksetTarkistettu,
         allekirjoituksetTarkistettuLisatiedot = allekirjoituksetTarkistettuLisatiedot,
-        imiPyynto = imiPyynto,
         alkuperaisetAsiakirjatSaatuNahtavaksi = alkuperaisetAsiakirjatSaatuNahtavaksi,
         alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot = alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot,
         selvityksetSaatu = selvityksetSaatu,

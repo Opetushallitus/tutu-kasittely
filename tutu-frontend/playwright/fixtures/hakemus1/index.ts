@@ -28,12 +28,6 @@ export const getHakemus = (hakemusKoskee?: HakemusKoskee) => {
   hakemus.liitteidenTilat = liitteidenTilat;
   hakemus.muutosHistoria = muutoshistoria;
   hakemus.asiakirja.asiakirjamallitTutkinnoista = asiakirjamallit;
-  hakemus.asiakirja.imiPyynto = {
-    imiPyynto: null,
-    imiPyyntoLahetetty: null,
-    imiPyyntoNumero: null,
-    imiPyyntoVastattu: null,
-  };
 
   return hakemus as Hakemus;
 };

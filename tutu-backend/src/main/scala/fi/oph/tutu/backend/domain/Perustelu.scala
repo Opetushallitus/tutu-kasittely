@@ -124,6 +124,7 @@ case class APSisalto(
   selvityksetAikaisemmanTapauksenAsiaTunnus: Option[String] = None,
   selvityksetIlmeneeAsiakirjoista: Boolean = false,
   lisatietoja: Option[String] = None,
+  imiPyynto: Option[ImiPyynto] = None,
   IMIHalytysTarkastettu: Boolean = false,
   muutAPPerustelut: Option[String] = None,
   SEUTArviointiTehty: Boolean = false,

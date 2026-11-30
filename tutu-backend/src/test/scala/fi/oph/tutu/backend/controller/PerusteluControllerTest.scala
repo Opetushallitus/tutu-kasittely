@@ -159,6 +159,7 @@ class PerusteluControllerTest extends IntegrationTestBase {
         Some("selvityksetAikaisemmanTapauksenAsiaTunnus"),
         false,
         Some("lisatietoja"),
+        Some(ImiPyynto(Some("imi-399"), Some(LocalDateTime.now()), Some(LocalDateTime.now()))),
         true,
         Some("muutAPPerustelut"),
         true,

@@ -4,23 +4,22 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit.DAYS
 import fi.oph.tutu.backend.domain.*
 import fi.oph.tutu.backend.service.{EsittelijaService, KoodistoService, MaakoodiService, TranslationService}
-import fi.oph.tutu.backend.service.generator.{formatDate, toKyllaEi}
+import fi.oph.tutu.backend.service.generator.{formatDate, formatDateInSuomiZone, toKyllaEi}
 import fi.oph.tutu.backend.utils.{Constants, Utility, haeKysymyksenTiedot}
 
 private val FI = Kieli.fi
 
-def haeImiPyyntoTieto(translationService: TranslationService, hakemusMaybe: Option[Hakemus]): Option[String] = {
-  val imiPyynto: Option[ImiPyynto] = hakemusMaybe.flatMap(_.asiakirja).map(_.imiPyynto)
-  val showImiData                  = imiPyynto.flatMap(_.imiPyynto).contains(true)
+def haeImiPyyntoTieto(translationService: TranslationService, perusteluMaybe: Option[Perustelu]): Option[String] = {
+  val imiPyynto: Option[ImiPyynto] = perusteluMaybe.map(_.apSisalto).flatMap(_.imiPyynto)
 
-  if (showImiData) {
+  if (imiPyynto.isDefined) {
     val imiPyyntoLabel = translationService.getTranslation(FI, "perustelumuistio.imipyynto.label")
     val vastattuLabel  = translationService.getTranslation(FI, "perustelumuistio.imipyynto.vastattu.label")
 
-    val imiPyyntoNumero   = imiPyynto.flatMap(_.getNumeroIfPyyntoTrue).getOrElse(" - ")
+    val imiPyyntoNumero   = imiPyynto.flatMap(_.imiPyyntoNumero).getOrElse(" - ")
     val imiPyyntoVastattu = imiPyynto
-      .flatMap(_.getVastattuIfPyyntoTrue)
-      .map(formatDate)
+      .flatMap(_.imiPyyntoVastattu)
+      .map(formatDateInSuomiZone)
       .map(dateStr => s" $vastattuLabel $dateStr")
       .getOrElse("")
 
@@ -642,7 +641,6 @@ def haeAsiakirjat(
   translationService: TranslationService,
   hakemusMaybe: Option[Hakemus]
 ): Option[String] = {
-  val imipyyntoMaybe: Option[String]                = haeImiPyyntoTieto(translationService, hakemusMaybe)
   val valmistuminenVahvistettuMaybe: Option[String] = haeValmistuminenVahvistettu(translationService, hakemusMaybe)
   val selvityksetSaatuMaybe: Option[String]         = haeSelvityksetSaatu(translationService, hakemusMaybe)
 
@@ -655,7 +653,6 @@ def haeAsiakirjat(
     )
 
   val result = Seq(
-    imipyyntoMaybe,
     valmistuminenVahvistettuMaybe,
     selvityksetSaatuMaybe,
     esittelijanHuomiotMaybe
@@ -792,6 +789,7 @@ def generate(
 
     haeLausuntopyynnot(translationService, koodistoService, perusteluMaybe),
 
+    haeImiPyyntoTieto(translationService, perusteluMaybe),
     haeAsiakirjat(translationService, hakemusMaybe),
     haeSuostumusSahkoiseenAsiointiin(translationService, hakemusMaybe),
 

@@ -22,8 +22,6 @@ import fi.oph.tutu.backend.domain.{
   AtaruHakemuksenTilaDeserializer,
   HakemusOid,
   HakemusOidDeserializer,
-  ImiPyynto,
-  ImiPyyntoDeserializer,
   ValmistumisenVahvistus,
   ValmistumisenVahvistusDeserializer
 }
@@ -60,7 +58,6 @@ object JacksonConfig {
     customModule.addDeserializer(classOf[LocalDateTime], new MultiFormatToUtcDateTimeDeserializer())
 
     customModule.addDeserializer(classOf[HakemusOid], new HakemusOidDeserializer())
-    customModule.addDeserializer(classOf[ImiPyynto], new ImiPyyntoDeserializer())
     customModule.addDeserializer(classOf[ValmistumisenVahvistus], new ValmistumisenVahvistusDeserializer())
     customModule.addDeserializer(classOf[Asiakirja], new AsiakirjaDeserializer())
     customModule.addDeserializer(classOf[AtaruHakemuksenTila], new AtaruHakemuksenTilaDeserializer())
