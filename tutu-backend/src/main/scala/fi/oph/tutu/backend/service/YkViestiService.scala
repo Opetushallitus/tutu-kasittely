@@ -21,10 +21,11 @@ class YkViestiService(
     userOid: String
   ): Boolean = {
     val saapuneet = ykViestiRepository.haeYkSaapuneetViestit(userOid)
-    val lahetetyt = ykViestiRepository.haeYkLahetetytViestit(userOid)
 
-    // Suodatetaan uudet saapuneet viestit
-    val uudetViestit = saapuneet.count(viesti => viesti.luettu.isEmpty)
+    // Suodatetaan uudet käyttäjälle saapuneet viestit
+    val uudetViestit = saapuneet.count(viesti => {
+      !viesti.luettu.contains(userOid) && viesti.vastaanottajaOid.contains(userOid)
+    })
 
     uudetViestit > 0
   }
@@ -55,12 +56,21 @@ class YkViestiService(
     sortParam: Option[ListSortParam]
   ): Seq[YkViestiListItem] = {
     val saapuneetViestit = ykViestiRepository.haeYkSaapuneetViestit(userOid)
+    val lahetetytViestit = ykViestiRepository.haeYkLahetetytViestit(userOid)
 
     val ykViestiList = saapuneetViestit
       .filter(viesti => viesti.parentId.isEmpty)
       .flatMap { viesti =>
-        val status: ViestinTila = ViestinTila.vastattu
-        val olenLukenut         = viesti.luettu.contains(userOid)
+        val vastaukset = lahetetytViestit
+          .filter(_.parentId.contains(viesti.id))
+          .filter(_.lahettajaOid.contains(userOid))
+          .filter(_.tyyppi == YkViestiTyyppi.vastaus)
+        val status: ViestinTila = if (vastaukset.nonEmpty) {
+          ViestinTila.vastattu
+        } else {
+          ViestinTila.vastaamatta
+        }
+        val olenLukenut = viesti.luettu.contains(userOid)
         Some(
           YkViestiListItem(
             id = viesti.id,
@@ -87,12 +97,29 @@ class YkViestiService(
     sortParam: Option[ListSortParam]
   ): Seq[YkViestiListItem] = {
     val lahetetytViestit = ykViestiRepository.haeYkLahetetytViestit(userOid)
+    val saapuneetViestit = ykViestiRepository.haeYkSaapuneetViestit(userOid)
 
     val ykViestiList = lahetetytViestit
       .filter(viesti => viesti.parentId.isEmpty)
       .flatMap { viesti =>
-        val status: ViestinTila = ViestinTila.vastattu
-        val luettu              = viesti.luettu.contains(viesti.vastaanottajaOid)
+        val vastaukset = saapuneetViestit
+          .filter(_.parentId.contains(viesti.id))
+          .filter(_.vastaanottajaOid.contains(userOid))
+          .filter(_.tyyppi == YkViestiTyyppi.vastaus)
+          .filter(_.luettu.contains(userOid))
+        val uudetVastaukset = saapuneetViestit
+          .filter(_.parentId.contains(viesti.id))
+          .filter(_.vastaanottajaOid.contains(userOid))
+          .filter(_.tyyppi == YkViestiTyyppi.vastaus)
+          .filterNot(_.luettu.contains(userOid))
+        val status: ViestinTila = if (vastaukset.nonEmpty) {
+          ViestinTila.vastattu
+        } else if (uudetVastaukset.nonEmpty) {
+          ViestinTila.uusiVastaus
+        } else {
+          ViestinTila.vastaamatta
+        }
+        val luettu = viesti.luettu.contains(viesti.vastaanottajaOid)
 
         Some(
           YkViestiListItem(

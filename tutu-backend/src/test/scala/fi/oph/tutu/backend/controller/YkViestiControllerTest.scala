@@ -233,12 +233,12 @@ class YkViestiControllerTest extends IntegrationTestBase {
         content().json(
           // TODO: status-kentät näyttivät olevan kesken toteutuspuolella. Tarkistettava kenttien käyttö.
           s"""[{"hakemusOid":"hakemus-333",
-                "status" : "vastattu",
+                "status" : "vastaamatta",
                 "lahettajaOid":"lahettaja-oid",
                 "vastaanottajaOid":"vastaanottaja-oid",
                 "viesti":"Kysymys body"},
                {"hakemusOid":"hakemus-333",
-                "status" : "vastattu",
+                "status" : "vastaamatta",
                 "lahettajaOid":"lahettaja-oid",
                 "vastaanottajaOid":"vastaanottaja-oid",
                 "viesti":"Toinen kyssäri"}]"""
@@ -268,14 +268,14 @@ class YkViestiControllerTest extends IntegrationTestBase {
         content().json(
           s"""[{
             "hakemusOid":"hakemus-333",
-            "status" : "vastattu",
+            "status" : "vastaamatta",
             "lahettajaOid":"lahettaja-oid",
             "vastaanottajaOid":"vastaanottaja-oid",
             "viesti":"Toinen kyssäri"
           }, {
             "id":"$ykViestiId",
             "hakemusOid":"hakemus-333",
-            "status": "vastattu",
+            "status": "vastaamatta",
             "lahettajaOid":"lahettaja-oid",
             "vastaanottajaOid":"vastaanottaja-oid",
             "viesti":"Kysymys body"
