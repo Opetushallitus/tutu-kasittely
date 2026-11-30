@@ -37,10 +37,6 @@ class AsiakirjaRepository extends BaseResultHandlers {
         id = UUID.fromString(r.nextString()),
         allekirjoituksetTarkistettu = r.nextBoolean(),
         allekirjoituksetTarkistettuLisatiedot = r.nextStringOption(),
-        imiPyynto = r.nextBooleanOption(),
-        imiPyyntoNumero = r.nextStringOption(),
-        imiPyyntoLahetetty = Option(r.nextTimestamp()).map(_.toLocalDateTime),
-        imiPyyntoVastattu = Option(r.nextTimestamp()).map(_.toLocalDateTime),
         alkuperaisetAsiakirjatSaatuNahtavaksi = r.nextBoolean(),
         alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot = r.nextStringOption(),
         selvityksetSaatu = r.nextBoolean(),
@@ -115,12 +111,11 @@ class AsiakirjaRepository extends BaseResultHandlers {
                 a.selvitykset_saatu,
                 a.valmistumisen_vahvistus_pyynto_lahetetty,
                 a.valmistumisen_vahvistus_saatu,
-                a.imi_pyynto_lahetetty,
-                a.imi_pyynto_vastattu,
+                (pe.ap_sisalto -> 'imiPyynto' ->> 'imiPyyntoLahetetty')::timestamp,
+                (pe.ap_sisalto -> 'imiPyynto' ->> 'imiPyyntoVastattu')::timestamp,
                 EXISTS(
-                  SELECT 1 FROM perustelu p
-                  JOIN lausuntopyynto l ON l.perustelu_id = p.id
-                  WHERE p.hakemus_id = ${hakemusId.toString}::uuid
+                  SELECT 1 FROM lausuntopyynto l
+                  WHERE l.perustelu_id = pe.id
                     AND l.lahetetty IS NOT NULL
                     AND l.saapunut IS NULL
                 ) as lausunto_kesken,
@@ -128,6 +123,7 @@ class AsiakirjaRepository extends BaseResultHandlers {
                 p.lahetyspaiva,
                 pt.vahvistettu
               FROM asiakirja a
+              LEFT JOIN perustelu pe ON pe.hakemus_id = ${hakemusId.toString}::uuid
               LEFT JOIN paatos p ON p.hakemus_id = ${hakemusId.toString}::uuid
               LEFT JOIN paatosteksti pt ON pt.hakemus_id = ${hakemusId.toString}::uuid
               WHERE a.id = ${id.toString}::uuid
@@ -170,10 +166,6 @@ class AsiakirjaRepository extends BaseResultHandlers {
               a.id,
               a.allekirjoitukset_tarkistettu,
               a.allekirjoitukset_tarkistettu_lisatiedot,
-              a.imi_pyynto,
-              a.imi_pyynto_numero,
-              a.imi_pyynto_lahetetty,
-              a.imi_pyynto_vastattu,
               a.alkuperaiset_asiakirjat_saatu_nahtavaksi,
               a.alkuperaiset_asiakirjat_saatu_nahtavaksi_lisatiedot,
               a.selvitykset_saatu,
@@ -212,10 +204,6 @@ class AsiakirjaRepository extends BaseResultHandlers {
       INSERT INTO asiakirja (
         allekirjoitukset_tarkistettu,
         allekirjoitukset_tarkistettu_lisatiedot,
-        imi_pyynto,
-        imi_pyynto_numero,
-        imi_pyynto_lahetetty,
-        imi_pyynto_vastattu,
         alkuperaiset_asiakirjat_saatu_nahtavaksi,
         alkuperaiset_asiakirjat_saatu_nahtavaksi_lisatiedot,
         selvitykset_saatu,
@@ -233,10 +221,6 @@ class AsiakirjaRepository extends BaseResultHandlers {
       VALUES (
         ${asiakirja.allekirjoituksetTarkistettu},
         ${asiakirja.allekirjoituksetTarkistettuLisatiedot.orNull},
-        ${asiakirja.imiPyynto.imiPyynto.getOrElse(false)},
-        ${asiakirja.imiPyynto.imiPyyntoNumero.orNull},
-        ${asiakirja.imiPyynto.imiPyyntoLahetetty.map(java.sql.Timestamp.valueOf).orNull},
-        ${asiakirja.imiPyynto.imiPyyntoVastattu.map(java.sql.Timestamp.valueOf).orNull},
         ${asiakirja.alkuperaisetAsiakirjatSaatuNahtavaksi},
         ${asiakirja.alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot.orNull},
         ${asiakirja.selvityksetSaatu},
@@ -536,10 +520,6 @@ class AsiakirjaRepository extends BaseResultHandlers {
           SET
             allekirjoitukset_tarkistettu = ${asiakirja.allekirjoituksetTarkistettu},
             allekirjoitukset_tarkistettu_lisatiedot = ${asiakirja.allekirjoituksetTarkistettuLisatiedot.orNull},
-            imi_pyynto = ${asiakirja.imiPyynto.imiPyynto},
-            imi_pyynto_numero = ${asiakirja.imiPyynto.imiPyyntoNumero.orNull},
-            imi_pyynto_lahetetty = ${asiakirja.imiPyynto.imiPyyntoLahetetty.map(java.sql.Timestamp.valueOf).orNull},
-            imi_pyynto_vastattu = ${asiakirja.imiPyynto.imiPyyntoVastattu.map(java.sql.Timestamp.valueOf).orNull},
             alkuperaiset_asiakirjat_saatu_nahtavaksi = ${asiakirja.alkuperaisetAsiakirjatSaatuNahtavaksi},
             alkuperaiset_asiakirjat_saatu_nahtavaksi_lisatiedot = ${asiakirja.alkuperaisetAsiakirjatSaatuNahtavaksiLisatiedot.orNull},
             selvitykset_saatu = ${asiakirja.selvityksetSaatu},

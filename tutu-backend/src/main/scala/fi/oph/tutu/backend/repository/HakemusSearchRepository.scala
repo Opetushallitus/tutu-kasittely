@@ -224,7 +224,6 @@ class HakemusSearchRepository extends BaseResultHandlers {
     Seq(sql"""SELECT h.id AS id FROM asiakirja a
               JOIN hakemus h ON h.asiakirja_id = a.id
               WHERE a.allekirjoitukset_tarkistettu_lisatiedot ILIKE $wordPat
-              OR a.imi_pyynto_numero ILIKE $wordPat
               OR a.alkuperaiset_asiakirjat_saatu_nahtavaksi_lisatiedot ILIKE $wordPat
               OR a.huomiot_muistioon ILIKE $wordPat
               OR a.esittelijan_huomioita ILIKE $wordPat""")
@@ -272,6 +271,7 @@ class HakemusSearchRepository extends BaseResultHandlers {
               OR (ap_sisalto->>'lisatietoja') ILIKE $wordPat
               OR (ap_sisalto->>'muutAPPerustelut') ILIKE $wordPat
               OR (ap_sisalto->>'SEUTArviointi') ILIKE $wordPat
+              OR (ap_sisalto->'imiPyynto'->>'imiPyyntoNumero') ILIKE $wordPat
               OR tarkempia_selvityksia ILIKE $wordPat""")
 
   private def paatostiedotBranches(word: String, wordPat: String): Seq[SQLActionBuilder] =
@@ -360,7 +360,6 @@ class HakemusSearchRepository extends BaseResultHandlers {
     sql"""COALESCE((
       SELECT
         word_similarity($word, COALESCE(a.allekirjoitukset_tarkistettu_lisatiedot, '')) +
-        word_similarity($word, COALESCE(a.imi_pyynto_numero, '')) +
         word_similarity($word, COALESCE(a.alkuperaiset_asiakirjat_saatu_nahtavaksi_lisatiedot, '')) +
         word_similarity($word, COALESCE(a.huomiot_muistioon, '')) +
         word_similarity($word, COALESCE(a.esittelijan_huomioita, ''))
@@ -421,6 +420,7 @@ class HakemusSearchRepository extends BaseResultHandlers {
         word_similarity($word, COALESCE(p.ap_sisalto->>'lisatietoja', '')) +
         word_similarity($word, COALESCE(p.ap_sisalto->>'muutAPPerustelut', '')) +
         word_similarity($word, COALESCE(p.ap_sisalto->>'SEUTArviointi', '')) +
+        word_similarity($word, COALESCE(p.ap_sisalto->'imiPyynto'->>'imiPyyntoNumero', '')) +
         word_similarity($word, COALESCE(p.tarkempia_selvityksia, ''))
       FROM perustelu p
       WHERE p.hakemus_id = h.id

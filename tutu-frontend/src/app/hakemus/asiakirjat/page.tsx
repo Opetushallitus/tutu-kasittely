@@ -10,7 +10,6 @@ import {
   AsiakirjaTaulukko,
   AsiakirjaTaulukkoData,
 } from '@/src/app/hakemus/asiakirjat/components/AsiakirjaTaulukko';
-import { ImiPyyntoComponent } from '@/src/app/hakemus/asiakirjat/components/ImiPyynto';
 import { KaikkiSelvityksetSaatu } from '@/src/app/hakemus/asiakirjat/components/KaikkiSelvityksetSaatu';
 import { AsiakirjaMallejaVastaavistaTutkinnoista } from '@/src/app/hakemus/asiakirjat/components/MallitTutkinnoista';
 import { SuostumusVahvistamiselle } from '@/src/app/hakemus/asiakirjat/components/SuostumusVahvistamiselle';
@@ -298,13 +297,6 @@ const AsiakirjaPagePure = ({
             asiakirjaTietoUpdateAction({ huomiotMuistioon: value });
           }}
         />
-      )}
-
-      {hakemus.hakemusKoskee === HakemusKoskee.KELPOISUUS_AMMATTIIN && (
-        <ImiPyyntoComponent
-          imiPyynto={asiakirjat.imiPyynto}
-          updateAsiakirjaTieto={asiakirjaTietoUpdateAction}
-        ></ImiPyyntoComponent>
       )}
       <Divider orientation={'horizontal'} />
 

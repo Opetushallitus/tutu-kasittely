@@ -72,6 +72,34 @@ test('AP-päätöksen SEUTArviointi kenttä näkyy vain jos SEUTArviointiTehty v
   });
 });
 
+test('AP-päätöksen IMI-Pyyntö kenttä näkyy vain jos selvitykset lahtomaan viranomaiselta valittu', async ({
+  page,
+}) => {
+  const selvityksetLahtomaanViranomaiselta = page.getByTestId(
+    'selvityksetLahtomaanViranomaiselta',
+  );
+  const imiPyyntoNumeroInput = page.getByTestId('imiPyyntoNumero-input');
+
+  await expect(selvityksetLahtomaanViranomaiselta).toBeChecked();
+  await expect(imiPyyntoNumeroInput).toBeVisible();
+
+  await selvityksetLahtomaanViranomaiselta.click();
+  await expect(imiPyyntoNumeroInput).toBeHidden();
+
+  const [req] = await Promise.all([
+    page.waitForRequest(
+      (r) =>
+        r.url().includes('/tutu-backend/api/perustelu') && r.method() === 'PUT',
+    ),
+    page.getByTestId('save-ribbon-button').click(),
+  ]);
+  expect(req.postDataJSON().apSisalto).toEqual({
+    ...apSisalto,
+    selvityksetLahtomaanViranomaiselta: false,
+    imiPyynto: null,
+  });
+});
+
 test('AP-perustelun kentät näkyvät oikein ja kenttien muutos lähettää POST-kutsun backendille', async ({
   page,
 }) => {

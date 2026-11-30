@@ -5,9 +5,12 @@ import {
   OphInputFormField,
   OphTypography,
 } from '@opetushallitus/oph-design-system';
+import React from 'react';
 import * as R from 'remeda';
 
+import { ImiPyyntoComponent } from '@/src/app/hakemus/perustelu/components/ImiPyynto';
 import { PerusteluLayout } from '@/src/app/hakemus/perustelu/components/PerusteluLayout';
+import { IndentedStack } from '@/src/components/IndentedStack';
 import { SaveRibbon } from '@/src/components/SaveRibbon';
 import { UnsavedChangesGuard } from '@/src/components/UnsavedChangesGuard';
 import { useHakemus } from '@/src/context/HakemusContext';
@@ -226,13 +229,31 @@ export default function ApPage() {
                   'hakemus.perustelu.ap.selvityksetLahtomaanViranomaiselta',
                 )}
                 onChange={(event) => {
-                  updateCheckbox(
-                    'selvityksetLahtomaanViranomaiselta',
-                    event.target.checked,
-                  );
+                  const next = {
+                    ...editedPerustelu?.apSisalto,
+                    selvityksetLahtomaanViranomaiselta: event.target.checked,
+                    ...(!event.target.checked && { imiPyynto: null }),
+                  };
+                  updateLocal({
+                    apSisalto: next,
+                  });
                 }}
                 data-testid={'selvityksetLahtomaanViranomaiselta'}
               />
+              {apSisalto?.selvityksetLahtomaanViranomaiselta && (
+                <IndentedStack>
+                  <ImiPyyntoComponent
+                    imiPyynto={apSisalto?.imiPyynto}
+                    updateAction={(imiPyynto) => {
+                      const next = {
+                        ...editedPerustelu?.apSisalto,
+                        imiPyynto: imiPyynto,
+                      };
+                      updateLocal({ apSisalto: next });
+                    }}
+                  ></ImiPyyntoComponent>
+                </IndentedStack>
+              )}
               <OphCheckbox
                 checked={!!apSisalto?.selvityksetLahtomaanLainsaadannosta}
                 label={t(

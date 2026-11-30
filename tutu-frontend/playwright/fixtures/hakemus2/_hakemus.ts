@@ -58,12 +58,6 @@ export const _hakemus: Hakemus = {
       valmistumisenVahvistusVastaus: null,
       valmistumisenVahvistusLisatieto: null,
     },
-    imiPyynto: {
-      imiPyynto: null,
-      imiPyyntoNumero: null,
-      imiPyyntoLahetetty: null,
-      imiPyyntoVastattu: null,
-    },
   },
   hakemusKoskee: 5,
   lomakkeenKieli: 'fi',

@@ -89,7 +89,6 @@ export type AsiakirjaTieto = {
   selvityksetSaatu: boolean;
   viimeinenAsiakirjaHakijalta?: string;
   asiakirjamallitTutkinnoista?: AsiakirjamallitTutkinnoista;
-  imiPyynto: ImiPyynto;
   apHakemus?: boolean | null;
   suostumusVahvistamiselleSaatu: boolean;
   valmistumisenVahvistus: ValmistumisenVahvistus;
@@ -163,13 +162,6 @@ export type AsiakirjamalliTutkinnosta = {
 export type AsiakirjamallitTutkinnoista = Partial<
   Record<AsiakirjamalliLahde, AsiakirjamalliTutkinnosta>
 >;
-
-export type ImiPyynto = {
-  imiPyynto?: boolean | null;
-  imiPyyntoNumero?: string | null;
-  imiPyyntoLahetetty?: string | null;
-  imiPyyntoVastattu?: string | null;
-};
 
 export type ValmistumisenVahvistusVastaus =
   | 'Myonteinen'

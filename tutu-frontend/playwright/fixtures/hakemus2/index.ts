@@ -9,12 +9,6 @@ export const getLopullinenHakemus = () => {
   hakemus.sisalto = sisalto;
   hakemus.liitteidenTilat = [];
   hakemus.muutosHistoria = [];
-  hakemus.asiakirja.imiPyynto = {
-    imiPyynto: null,
-    imiPyyntoLahetetty: null,
-    imiPyyntoNumero: null,
-    imiPyyntoVastattu: null,
-  };
 
   return hakemus as Hakemus;
 };

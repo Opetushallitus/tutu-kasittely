@@ -2,10 +2,10 @@ package fi.oph.tutu.backend.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import fi.oph.tutu.backend.domain.*
-import fi.oph.tutu.backend.service.{EsittelijaService, HakemusService, HakemuspalveluService, OnrService, UserService}
+import fi.oph.tutu.backend.service.*
 import fi.oph.tutu.backend.utils.AuditOperation.*
 import fi.oph.tutu.backend.utils.Utility.toIntOption
-import fi.oph.tutu.backend.utils.{AuditLog, AuditUtil, AuthoritiesUtil, ErrorMessageMapper, Utility}
+import fi.oph.tutu.backend.utils.{AuditLog, AuditUtil, ErrorMessageMapper, Utility}
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.{Content, Schema}
 import io.swagger.v3.oas.annotations.responses.ApiResponse

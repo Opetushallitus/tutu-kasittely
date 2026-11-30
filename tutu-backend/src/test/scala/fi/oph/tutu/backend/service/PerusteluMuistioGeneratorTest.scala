@@ -267,12 +267,6 @@ class PerusteluMuistioGeneratorTest extends UnitTestBase {
             valmistumisenVahvistusVastaus = Some(ValmistumisenVahvistusVastaus.Myonteinen),
             valmistumisenVahvistusLisatieto = None
           ),
-          imiPyynto = ImiPyynto(
-            imiPyynto = Some(true),
-            imiPyyntoNumero = Some("IMI-nro 3"),
-            imiPyyntoLahetetty = Some(LocalDateTime.of(2020, 5, 15, 0, 0)),
-            imiPyyntoVastattu = Some(LocalDateTime.of(2020, 6, 1, 0, 0))
-          ),
           huomiotMuistioon = Some("Muistioon merkittävää tekstiä asiakirjoista -- body")
         )
       ),
@@ -400,6 +394,19 @@ class PerusteluMuistioGeneratorTest extends UnitTestBase {
         muutAPPerustelut = Some("pätevä on"),
         SEUTArviointiTehty = true,
         SEUTArviointi = Some("hyväksi todettu")
+      )
+    )
+  )
+  val perusteluWithImiPyynto: Option[Perustelu] = somePerustelu.map(
+    _.copy(apSisalto =
+      somePerustelu.get.apSisalto.copy(imiPyynto =
+        Some(
+          ImiPyynto(
+            imiPyyntoNumero = Some("IMI-nro 3"),
+            imiPyyntoLahetetty = Some(LocalDateTime.of(2020, 5, 15, 0, 0)),
+            imiPyyntoVastattu = Some(LocalDateTime.of(2020, 6, 1, 0, 0))
+          )
+        )
       )
     )
   )
@@ -683,9 +690,15 @@ class PerusteluMuistioGeneratorTest extends UnitTestBase {
     assert(result.get.contains("Kaikki tarvittavat selvitykset saatu: Kyllä"))
     assert(result.get.contains("Esittelijän huomioita asiakirjoista"))
     assert(result.get.contains("Muistioon merkittävää tekstiä asiakirjoista -- body"))
+    assert(result.get.contains("myönteinen"))
+  }
+
+  @Test
+  def haeImiPyyntoProducesString(): Unit = {
+    val result = haeImiPyyntoTieto(translationService, perusteluWithImiPyynto)
+
     assert(result.get.contains("IMI-nro 3"))
     assert(result.get.contains("01.06.2020"))
-    assert(result.get.contains("myönteinen"))
   }
 
   @Test
