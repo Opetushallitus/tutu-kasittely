@@ -300,7 +300,7 @@ class HakemusController(
     @RequestParam(required = false) haku: String,
     @RequestParam(required = false) nayta: String,
     @RequestParam(required = false) hakemuskoskee: String,
-    @RequestParam(required = false) esittelija: String,
+    @RequestParam(required = false) esittelija: Array[String],
     @RequestParam(required = false) vaihe: String,
     @RequestParam(required = false, defaultValue = "") sort: String,
     @RequestParam(required = false, defaultValue = "1") page: Int,
@@ -313,20 +313,18 @@ class HakemusController(
 
       val sortParam = resolveSortParams(sort)
       val user      = userService.getEnrichedUserDetails(true)
-      val userOid   = nayta match {
-        case "omat" | null => Option(user.userOid)
+      val userOids  = nayta match {
+        case "omat" | null => Seq(user.userOid)
         case "kaikki"      =>
-          esittelija match {
-            case null => None
-            case oid  =>
-              require(UserOidValidator.isValid(oid), s"Virheellinen esittelija: $oid")
-              Some(oid)
+          Option(esittelija).map(_.toSeq).getOrElse(Seq.empty).map { oid =>
+            require(UserOidValidator.isValid(oid), s"Virheellinen esittelija: $oid")
+            oid
           }
         case _ => throw new IllegalArgumentException(s"Virheellinen nayta-parametri: $nayta")
       }
 
       hakemusService.haeHakemusLista(
-        userOid,
+        userOids,
         Option(haku),
         Option(hakemuskoskee),
         Option(vaihe),
@@ -395,7 +393,7 @@ class HakemusController(
       require(pagesize >= 0 && pagesize <= 10000, "pagesize must be >= 0 and <= 10000")
       val hakuNakyma = HakemusNakyma.fromString(nakyma)
       val filters    = HakemusSearchFilters(
-        suoritusmaa = Option(suoritusmaa).filter(_.nonEmpty).map(_.toSeq).getOrElse(Seq.empty).map { maakoodi =>
+        suoritusmaa = Option(suoritusmaa).map(_.toSeq).getOrElse(Seq.empty).map { maakoodi =>
           require(Utility.isValidMaakoodiUri(maakoodi), s"Virheellinen maakoodi: $maakoodi")
           maakoodi
         },
