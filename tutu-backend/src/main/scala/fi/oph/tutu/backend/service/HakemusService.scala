@@ -325,7 +325,7 @@ class HakemusService(
   }
 
   def haeHakemusLista(
-    userOid: Option[String],
+    userOids: Seq[String],
     haku: Option[String],
     hakemuskoskee: Option[String],
     vaihe: Option[String],
@@ -334,7 +334,6 @@ class HakemusService(
     pageSize: Int
   ): HakemusListResult = {
     val vaiheet: Seq[String]          = vaihe.map(stringToSeq).getOrElse(Seq())
-    val userOids: Seq[String]         = userOid.map(stringToSeq).getOrElse(Seq())
     val hakemusKoskeeParams: Seq[Int] = hakemuskoskee match {
       case Some(hakemusKoskee) if hakemusKoskee.nonEmpty =>
         stringToIntSeq(hakemusKoskee, Some("hakemuskoskee"))

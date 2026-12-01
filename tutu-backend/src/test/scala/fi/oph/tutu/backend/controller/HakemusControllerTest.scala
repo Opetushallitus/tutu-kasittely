@@ -1361,6 +1361,7 @@ class HakemusControllerTest extends IntegrationTestBase {
       "hakemuskoskee=virheellinen",
       "hakemuskoskee=999",
       "nayta=kaikki&esittelija=virheellinen",
+      "nayta=kaikki&esittelija=1.2.246.562.24.00000000991,1.2.246.562.111.00000000992",
       "vaihe=virheellinen"
     )
     invalidQueries.foreach { query =>
