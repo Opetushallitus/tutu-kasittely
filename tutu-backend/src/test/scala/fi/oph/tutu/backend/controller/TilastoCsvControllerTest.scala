@@ -67,9 +67,23 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
   // Hakemus C: hyväksytty 2025-11, hakijalla ei hetua ONR:ssä, koulutusala 00 (yleissivistävä) raportoidaan koodina 99
   val hakijaOidC = "1.2.246.562.24.00000000003"
 
+  // Hakemus D: hyväksytty 2025-08, päätöksellä useita päätöstietoja, joista valitaan aakkosjärjestyksessä suurin tutkintotaso
+  val hakijaOidD = "1.2.246.562.24.00000000004"
+  val hetuD      = "030390-456B"
+
+  // Hakemus E: hyväksytty 2023-02, päätöksen kaikkien päätöstietojen tutkintotaso on null
+  val hakijaOidE = "1.2.246.562.24.00000000005"
+  val hetuE      = "040491-111C"
+  // Hakemus F: hyväksytty 2023-05, päätöstiedoista toisen tutkintotaso on null ja toisen YlempiKorkeakoulu
+  val hakijaOidF = "1.2.246.562.24.00000000006"
+  val hetuF      = "050592-222D"
+
   val rowA = s"""2024,$hetuA,Ruotsi,1.6.2010,"72",5"""
   val rowB = s"""2025,$hetuB,Tansania,2.2.2015,"34",4"""
-  val rowC = s"""2025,,Ruotsi,3.3.2020,"99",4"""
+  val rowC = "2025,\"\",Ruotsi,3.3.2020,\"99\",4"
+  val rowD = s"""2025,$hetuD,Tansania,5.5.2022,"34",5"""
+  val rowE = "2023," + hetuE + ",Ruotsi,6.6.2018,\"34\",\"\""
+  val rowF = s"""2023,$hetuF,Tansania,7.7.2019,"72",5"""
 
   @BeforeAll def setup(): Unit = {
     val configurer: MockMvcConfigurer =
@@ -85,7 +99,7 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       "maatjavaltiot2_752",
       "1.6.2010",
       "koulutusalaoph2002_72",
-      TutkintoTaso.YlempiKorkeakoulu
+      Some(TutkintoTaso.YlempiKorkeakoulu)
     )
     luoHakemusPaatosJaTutkinto(
       "1.2.246.562.11.00000000000000007002",
@@ -94,7 +108,7 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       "maatjavaltiot2_834",
       "2.2.2015",
       "koulutusalaoph2002_34",
-      TutkintoTaso.AlempiKorkeakoulu
+      Some(TutkintoTaso.AlempiKorkeakoulu)
     )
     luoHakemusPaatosJaTutkinto(
       "1.2.246.562.11.00000000000000007003",
@@ -103,7 +117,41 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       "maatjavaltiot2_752",
       "3.3.2020",
       "koulutusalaoph2002_00",
-      TutkintoTaso.AlempiKorkeakoulu
+      Some(TutkintoTaso.AlempiKorkeakoulu)
+    )
+    // Useita päätöstietoja: AlempiKorkeakoulu, YlempiKorkeakoulu ja AlempiTaiYlempiKorkeakoulu.
+    // Aakkosjärjestyksessä suurin on YlempiKorkeakoulu (koodi 5)
+    luoHakemusPaatosJaTutkinto(
+      "1.2.246.562.11.00000000000000007005",
+      hakijaOidD,
+      Some(LocalDateTime.parse("2025-08-15T12:00:00")),
+      "maatjavaltiot2_834",
+      "5.5.2022",
+      "koulutusalaoph2002_34",
+      Some(TutkintoTaso.AlempiKorkeakoulu),
+      Seq(Some(TutkintoTaso.YlempiKorkeakoulu), Some(TutkintoTaso.AlempiTaiYlempiKorkeakoulu))
+    )
+    // Kaikkien päätöstietojen tutkintotaso on null, jolloin tunnustettu taso jää CSV:ssä tyhjäksi
+    luoHakemusPaatosJaTutkinto(
+      "1.2.246.562.11.00000000000000007006",
+      hakijaOidE,
+      Some(LocalDateTime.parse("2023-02-10T12:00:00")),
+      "maatjavaltiot2_752",
+      "6.6.2018",
+      "koulutusalaoph2002_34",
+      None,
+      Seq(None)
+    )
+    // Osa päätöstiedoista null, osa YlempiKorkeakoulu: MAX ohittaa nullit
+    luoHakemusPaatosJaTutkinto(
+      "1.2.246.562.11.00000000000000007007",
+      hakijaOidF,
+      Some(LocalDateTime.parse("2023-05-10T12:00:00")),
+      "maatjavaltiot2_834",
+      "7.7.2019",
+      "koulutusalaoph2002_72",
+      None,
+      Seq(Some(TutkintoTaso.YlempiKorkeakoulu), None)
     )
     // Päätöstä ei ole hyväksytty, joten tämän ei pitäisi koskaan päätyä CSV:hen
     luoHakemusPaatosJaTutkinto(
@@ -113,7 +161,7 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       "maatjavaltiot2_834",
       "4.4.2021",
       "koulutusalaoph2002_99",
-      TutkintoTaso.YlempiKorkeakoulu
+      Some(TutkintoTaso.YlempiKorkeakoulu)
     )
   }
 
@@ -134,7 +182,10 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
         val henkilot = Map(
           hakijaOidA -> onrUserFixture.copy(oidHenkilo = hakijaOidA, hetu = Some(hetuA)),
           hakijaOidB -> onrUserFixture.copy(oidHenkilo = hakijaOidB, hetu = Some(hetuB)),
-          hakijaOidC -> onrUserFixture.copy(oidHenkilo = hakijaOidC, hetu = None)
+          hakijaOidC -> onrUserFixture.copy(oidHenkilo = hakijaOidC, hetu = None),
+          hakijaOidD -> onrUserFixture.copy(oidHenkilo = hakijaOidD, hetu = Some(hetuD)),
+          hakijaOidE -> onrUserFixture.copy(oidHenkilo = hakijaOidE, hetu = Some(hetuE)),
+          hakijaOidF -> onrUserFixture.copy(oidHenkilo = hakijaOidF, hetu = Some(hetuF))
         )
         Right(invocation.getArgument[Seq[String]](0).flatMap(henkilot.get))
       }
@@ -155,7 +206,8 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
     maakoodiUri: String,
     todistuksenPaivamaara: String,
     koulutusalaKoodiUri: String,
-    tutkintoTaso: TutkintoTaso
+    tutkintoTaso: Option[TutkintoTaso],
+    lisaTutkintoTasot: Seq[Option[TutkintoTaso]] = Seq.empty
   ): UUID = {
     val hakemusId = hakemusRepository.db.run(
       hakemusRepository.tallennaHakemusAction(
@@ -195,10 +247,21 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       PaatosTieto(
         paatosTyyppi = Some(PaatosTyyppi.Taso),
         myonteinenPaatos = Some(true),
-        tutkintoTaso = Some(tutkintoTaso)
+        tutkintoTaso = tutkintoTaso
       ),
       "testi"
     )
+    lisaTutkintoTasot.foreach { taso =>
+      paatosRepository.tallennaPaatosTieto(
+        paatos.id.get,
+        PaatosTieto(
+          paatosTyyppi = Some(PaatosTyyppi.Taso),
+          myonteinenPaatos = Some(true),
+          tutkintoTaso = taso
+        ),
+        "testi"
+      )
+    }
     hakemusId
   }
 
@@ -222,8 +285,8 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
     val lines = csvLines(body)
     assertEquals(csvHeader, lines.head)
     // Rivien järjestys ei ole taattu. Päätös ilman hyväksymispäivää ei saa olla mukana.
-    assertEquals(Set(rowA, rowB, rowC), lines.tail.toSet)
-    assertEquals(3, lines.tail.size)
+    assertEquals(Set(rowA, rowB, rowC, rowD), lines.tail.toSet)
+    assertEquals(4, lines.tail.size)
 
     verify(onrService, times(1)).haeHenkilot(any[Seq[String]])
   }
@@ -232,7 +295,7 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
   @WithMockUser(value = "kayttaja", authorities = Array(SecurityConstants.SECURITY_ROOLI_CRUD_FULL))
   def downloadTilastokeskusCsvMapsYleissivistavaKoulutusalaToMuu(): Unit = {
     val result = mockMvc
-      .perform(get(url).param("alkuPvm", "2025-06-01T00:00:00Z"))
+      .perform(get(url).param("alkuPvm", "2025-11-01T00:00:00Z"))
       .andExpect(status().isOk)
       .andReturn()
 
@@ -253,7 +316,7 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
 
     val lines = csvLines(new String(result.getResponse.getContentAsByteArray, StandardCharsets.UTF_8))
     assertEquals(csvHeader, lines.head)
-    assertEquals(Set(rowA, rowB, rowC), lines.tail.toSet)
+    assertEquals(Set(rowA, rowB, rowC, rowD, rowE, rowF), lines.tail.toSet)
   }
 
   @Test
@@ -265,7 +328,7 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       .andReturn()
 
     val lines = csvLines(new String(result.getResponse.getContentAsByteArray, StandardCharsets.UTF_8))
-    assertEquals(Set(rowB, rowC), lines.tail.toSet)
+    assertEquals(Set(rowB, rowC, rowD), lines.tail.toSet)
   }
 
   @Test
@@ -277,7 +340,48 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       .andReturn()
 
     val lines = csvLines(new String(result.getResponse.getContentAsByteArray, StandardCharsets.UTF_8))
-    assertEquals(Seq(rowC), lines.tail)
+    assertEquals(Set(rowC, rowD), lines.tail.toSet)
+  }
+
+  @Test
+  @WithMockUser(value = "kayttaja", authorities = Array(SecurityConstants.SECURITY_ROOLI_CRUD_FULL))
+  def downloadTilastokeskusCsvSelectsAlphabeticallyHighestTutkintoTasoFromMultiplePaatostieto(): Unit = {
+    val result = mockMvc
+      .perform(get(url).param("alkuPvm", "2025-08-01T00:00:00Z").param("loppuPvm", "2025-08-31T23:59:59Z"))
+      .andExpect(status().isOk)
+      .andReturn()
+
+    val lines = csvLines(new String(result.getResponse.getContentAsByteArray, StandardCharsets.UTF_8))
+    // Päätöksellä on kolme päätöstietoa (Alempi, Ylempi, AlempiTaiYlempi). Aakkosjärjestyksessä
+    // suurin on YlempiKorkeakoulu, jonka koodi on 5.
+    assertEquals(Seq(rowD), lines.tail)
+    assertTrue(lines.tail.head.endsWith(",5"))
+  }
+
+  @Test
+  @WithMockUser(value = "kayttaja", authorities = Array(SecurityConstants.SECURITY_ROOLI_CRUD_FULL))
+  def downloadTilastokeskusCsvLeavesTutkintoTasoEmptyWhenAllPaatostietoValuesAreNull(): Unit = {
+    val result = mockMvc
+      .perform(get(url).param("alkuPvm", "2023-01-01T00:00:00Z").param("loppuPvm", "2023-03-31T23:59:59Z"))
+      .andExpect(status().isOk)
+      .andReturn()
+
+    val lines = csvLines(new String(result.getResponse.getContentAsByteArray, StandardCharsets.UTF_8))
+    assertEquals(Seq(rowE), lines.tail)
+    // Viimeinen sarake (tunnustettu taso) on tyhjä, esitetään muodossa ""
+    assertTrue(lines.tail.head.endsWith(",\"34\",\"\""))
+  }
+
+  @Test
+  @WithMockUser(value = "kayttaja", authorities = Array(SecurityConstants.SECURITY_ROOLI_CRUD_FULL))
+  def downloadTilastokeskusCsvIgnoresNullTutkintoTasoWhenOtherPaatostietoHasValue(): Unit = {
+    val result = mockMvc
+      .perform(get(url).param("alkuPvm", "2023-04-01T00:00:00Z").param("loppuPvm", "2023-06-30T23:59:59Z"))
+      .andExpect(status().isOk)
+      .andReturn()
+
+    val lines = csvLines(new String(result.getResponse.getContentAsByteArray, StandardCharsets.UTF_8))
+    assertEquals(Seq(rowF), lines.tail)
   }
 
   @Test
@@ -289,7 +393,7 @@ class TilastoCsvControllerTest extends IntegrationTestBase {
       .andReturn()
 
     val lines = csvLines(new String(result.getResponse.getContentAsByteArray, StandardCharsets.UTF_8))
-    assertEquals(Seq(rowA), lines.tail)
+    assertEquals(Set(rowA, rowE, rowF), lines.tail.toSet)
   }
 
   @Test

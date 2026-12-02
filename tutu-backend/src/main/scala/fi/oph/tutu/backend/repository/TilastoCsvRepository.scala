@@ -36,9 +36,10 @@ class TilastoCsvRepository {
   def haeTilastoData(alkuPvm: Option[String], loppuPvm: Option[String]): Seq[TilastoCsvItem] = {
     val base = sql"""
         SELECT p.hakemus_id, h.hakemus_oid, h.hakija_oid, p.hyvaksymispaiva, t.maakoodiuri, t.todistuksen_paivamaara,
-          t.koulutusala_koodiuri, pt.tutkintotaso
+          t.koulutusala_koodiuri,
+          (SELECT COALESCE(MAX(NULLIF(tutkintotaso::text, '')), '')
+          FROM paatostieto pt WHERE pt.paatos_id = p.id) AS tutkintotaso
         FROM paatos p
-        INNER JOIN paatostieto pt ON p.id = pt.paatos_id
         INNER JOIN hakemus h ON h.id = p.hakemus_id
         INNER JOIN tutkinto t ON t.hakemus_id = p.hakemus_id and t.jarjestys = '1'
         WHERE p.hyvaksymispaiva IS NOT NULL

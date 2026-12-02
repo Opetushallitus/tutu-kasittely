@@ -36,7 +36,8 @@ class TilastoCsvService(
     "\"" + value.replace("\"", "\"\"") + "\""
 
   private def escapeCsv(value: String): String =
-    if (value.exists(c => c == ',' || c == '"' || c == '\n' || c == '\r'))
+    if (value.isEmpty) "\"\""
+    else if (value.exists(c => c == ',' || c == '"' || c == '\n' || c == '\r'))
       "\"" + value.replace("\"", "\"\"") + "\""
     else value
 
