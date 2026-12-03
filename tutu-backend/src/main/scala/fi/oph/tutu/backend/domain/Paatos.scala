@@ -104,6 +104,8 @@ case class MyonteisenPaatoksenLisavaatimukset(
   ammattikokemuksenHuomioiminen: Option[AmmattikokemuksenHuomioiminen] = None,
   suomessaSuoritettujenOpintojenHuomioiminen: Option[SuomessaSuoritettujenOpintojenHuomioiminen] = None,
   korvaavaToimenpide: Option[KorvaavaToimenpide] = None,
+  ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan: Boolean = false,
+  ammattikokemusJaOpinnotYhdessaTasmennys: Option[String] = None,
   oikeustieteenMaisteriLisavaatimukset: Option[OikeustieteenMaisteriLisavaatimukset] = None,
   muuTilannekuvaus: Option[String] = None
 )

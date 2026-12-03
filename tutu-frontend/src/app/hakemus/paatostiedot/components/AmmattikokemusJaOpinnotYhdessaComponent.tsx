@@ -7,13 +7,17 @@ import {
 import React from 'react';
 
 import { TFunction } from '@/src/lib/localization/hooks/useTranslations';
-import { KelpoisuudenLisavaatimukset } from '@/src/lib/types/paatos';
+
+type AmmattikokemusJaOpinnotYhdessaUpdate = {
+  ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan?: boolean;
+  ammattikokemusJaOpinnotYhdessaTasmennys?: string | null;
+};
 
 type AmmattikokemusJaOpinnotYhdessaComponentProps = {
   korvaavatKokonaan?: boolean;
   tasmennys?: string | null;
   updateLisavaatimukset: (
-    lisavaatimukset: Partial<KelpoisuudenLisavaatimukset>,
+    lisavaatimukset: AmmattikokemusJaOpinnotYhdessaUpdate,
   ) => void;
   t: TFunction;
 };

@@ -356,6 +356,8 @@ export const emptyMyonteisenPaatoksenLisavaatimukset =
     ammattikokemuksenHuomioiminen: null,
     suomessaSuoritettujenOpintojenHuomioiminen: null,
     korvaavaToimenpide: null,
+    ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan: false,
+    ammattikokemusJaOpinnotYhdessaTasmennys: null,
     oikeustieteenMaisteriLisavaatimukset: null,
     muuTilannekuvaus: null,
   });
@@ -397,20 +399,47 @@ export const emptyPaatosTieto = (paatosId: string): PaatosTieto => ({
   kelpoisuudet: [],
 });
 
-export const shouldShowKorvaavaToimenpide = (
-  ammattikokemuksenHuomioiminen?: AmmattikokemuksenHuomioiminen | null,
-  suomessaSuoritettujenOpintojenHuomioiminen?: SuomessaSuoritettujenOpintojenHuomioiminen | null,
+export type OsaamisenHuomioiminen = {
+  ammattikokemuksenHuomioiminen?: AmmattikokemuksenHuomioiminen | null;
+  suomessaSuoritettujenOpintojenHuomioiminen?: SuomessaSuoritettujenOpintojenHuomioiminen | null;
+  ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan?: boolean;
+};
+
+export const shouldShowEiEdellytetaOsaamisenTaydentamista = (
+  huomioiminen?: OsaamisenHuomioiminen | null,
 ) => {
   return (
-    ((ammattikokemuksenHuomioiminen &&
-      OSITTAINEN_AMMATTIKOKEMUS_OPTIONS.includes(
-        ammattikokemuksenHuomioiminen,
+    (!!huomioiminen?.ammattikokemuksenHuomioiminen &&
+      TAYSI_AMMATTIKOKEMUS_OPTIONS.includes(
+        huomioiminen.ammattikokemuksenHuomioiminen,
       )) ||
-      suomessaSuoritettujenOpintojenHuomioiminen === 'KorvaavatOsittain') &&
-    !(
-      (ammattikokemuksenHuomioiminen &&
-        TAYSI_AMMATTIKOKEMUS_OPTIONS.includes(ammattikokemuksenHuomioiminen)) ||
-      suomessaSuoritettujenOpintojenHuomioiminen === 'KorvaavatKokonaan'
-    )
+    huomioiminen?.suomessaSuoritettujenOpintojenHuomioiminen ===
+      'KorvaavatKokonaan' ||
+    !!huomioiminen?.ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan
+  );
+};
+
+export const shouldShowKorvaavaToimenpide = (
+  huomioiminen?: OsaamisenHuomioiminen | null,
+) => {
+  return (
+    ((!!huomioiminen?.ammattikokemuksenHuomioiminen &&
+      OSITTAINEN_AMMATTIKOKEMUS_OPTIONS.includes(
+        huomioiminen.ammattikokemuksenHuomioiminen,
+      )) ||
+      huomioiminen?.suomessaSuoritettujenOpintojenHuomioiminen ===
+        'KorvaavatOsittain') &&
+    !shouldShowEiEdellytetaOsaamisenTaydentamista(huomioiminen)
+  );
+};
+
+export const shouldShowKaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja = (
+  huomioiminen?: OsaamisenHuomioiminen | null,
+) => {
+  return (
+    huomioiminen?.ammattikokemuksenHuomioiminen === 'EiHuomioida' &&
+    huomioiminen?.suomessaSuoritettujenOpintojenHuomioiminen ===
+      'EiHuomioida' &&
+    !shouldShowEiEdellytetaOsaamisenTaydentamista(huomioiminen)
   );
 };

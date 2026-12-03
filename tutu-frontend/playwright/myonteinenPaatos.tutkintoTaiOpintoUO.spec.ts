@@ -792,6 +792,118 @@ test.describe('Info-ilmoitus', () => {
       ),
     ).toBeHidden();
   });
+
+  const eiEdellytetaText =
+    'hakemus.paatos.paatostyyppi.kelpoisuus.uo.eiEdellytetaOsaamisenTaydentamista';
+
+  for (const [testId, value] of [
+    ['uo-ammattikokemuksenHuomioiminen-radio', 'SuomessaHankittuKokonaan'],
+    ['uo-ammattikokemuksenHuomioiminen-radio', 'UlkomaillaHankittuKokonaan'],
+    [
+      'uo-suomessaSuoritettujenOpintojenHuomioiminen-radio',
+      'KorvaavatKokonaan',
+    ],
+  ]) {
+    test(`eiEdellytetaOsaamisenTaydentamista näytetään valinnalla ${value}`, async ({
+      page,
+    }) => {
+      await navigateToMyonteinenPaatosUO(page);
+      await expect(page.getByText(eiEdellytetaText)).toBeHidden();
+
+      await page.getByTestId(testId).locator(`input[value="${value}"]`).click();
+
+      await expect(page.getByText(eiEdellytetaText)).toBeVisible();
+    });
+  }
+
+  test('ammattikokemus ja opinnot yhdessä: näyttää eiEdellytetaOsaamisenTaydentamista ja piilottaa osaamisen täydentämisen tavat', async ({
+    page,
+  }) => {
+    await navigateToMyonteinenPaatosUO(page);
+
+    await page
+      .getByTestId('uo-ammattikokemuksenHuomioiminen-radio')
+      .locator('input[value="EiHuomioida"]')
+      .click();
+    await page
+      .getByTestId('uo-suomessaSuoritettujenOpintojenHuomioiminen-radio')
+      .locator('input[value="KorvaavatOsittain"]')
+      .click();
+    await expect(
+      page.getByTestId(
+        'osaamisenTaydentamisenTavat-korvaavaToimenpide-taydentavatOpinnot',
+      ),
+    ).toBeVisible();
+
+    const checkbox = page.getByTestId(
+      'uo-ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan-checkbox',
+    );
+    const tasmennys = page.getByTestId(
+      'uo-ammattikokemusJaOpinnotYhdessaTasmennys-input',
+    );
+    await expect(tasmennys).toBeHidden();
+
+    await checkbox.click();
+
+    await expect(page.getByText(eiEdellytetaText)).toBeVisible();
+    await expect(tasmennys).toBeVisible();
+    await expect(
+      page.getByTestId(
+        'osaamisenTaydentamisenTavat-korvaavaToimenpide-taydentavatOpinnot',
+      ),
+    ).toBeHidden();
+
+    await expectRequestData(
+      page,
+      PAATOS_URL,
+      (async () => {
+        await tasmennys.getByRole('textbox').fill('Täsmennys');
+        await page.mouse.wheel(0, 500);
+      })(),
+      {
+        paatosTiedot: [
+          {
+            rinnastettavatTutkinnotTaiOpinnot: [
+              {
+                myonteisenPaatoksenLisavaatimukset: {
+                  ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan: true,
+                  ammattikokemusJaOpinnotYhdessaTasmennys: 'Täsmennys',
+                  korvaavaToimenpide: null,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    );
+  });
+
+  test('ammattikokemus ja opinnot yhdessä piilottaa kaytetaanLahtokohtaisia-ilmoituksen', async ({
+    page,
+  }) => {
+    await navigateToMyonteinenPaatosUO(page);
+
+    await page
+      .getByTestId('uo-ammattikokemuksenHuomioiminen-radio')
+      .locator('input[value="EiHuomioida"]')
+      .click();
+    await page
+      .getByTestId('uo-suomessaSuoritettujenOpintojenHuomioiminen-radio')
+      .locator('input[value="EiHuomioida"]')
+      .click();
+    await page
+      .getByTestId(
+        'uo-ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan-checkbox',
+      )
+      .click();
+
+    await expect(
+      page.getByText(
+        'hakemus.paatos.myonteinenPaatos.uo.kaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja',
+      ),
+    ).toBeHidden();
+    await expect(page.getByText(eiEdellytetaText)).toBeVisible();
+  });
 });
 
 test.describe('Opetettavan aineen opinnot: eiKoulutusEroja-ilmoitus', () => {

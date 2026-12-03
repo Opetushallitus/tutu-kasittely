@@ -1,4 +1,3 @@
-import { TAYSI_AMMATTIKOKEMUS_OPTIONS } from '@/src/app/hakemus/paatostiedot/constants';
 import {
   emptyErotKoulutuksessa,
   initOrUpdateKorvaavaToimenpide,
@@ -57,42 +56,6 @@ export const getSovellettuTilanneOptions = (
   }
 };
 
-export const shouldShowKelpoisuusKorvaavaToimenpide = (
-  lisavaatimukset?: KelpoisuudenLisavaatimukset | null,
-) => {
-  return (
-    shouldShowKorvaavaToimenpide(
-      lisavaatimukset?.ammattikokemuksenHuomioiminen,
-      lisavaatimukset?.suomessaSuoritettujenOpintojenHuomioiminen,
-    ) && !lisavaatimukset?.ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan
-  );
-};
-
-export const shouldShowEiEdellytetaOsaamisenTaydentamista = (
-  lisavaatimukset?: KelpoisuudenLisavaatimukset | null,
-) => {
-  return (
-    (!!lisavaatimukset?.ammattikokemuksenHuomioiminen &&
-      TAYSI_AMMATTIKOKEMUS_OPTIONS.includes(
-        lisavaatimukset.ammattikokemuksenHuomioiminen,
-      )) ||
-    lisavaatimukset?.suomessaSuoritettujenOpintojenHuomioiminen ===
-      'KorvaavatKokonaan' ||
-    !!lisavaatimukset?.ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan
-  );
-};
-
-export const shouldShowKaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja = (
-  lisavaatimukset?: KelpoisuudenLisavaatimukset | null,
-) => {
-  return (
-    lisavaatimukset?.ammattikokemuksenHuomioiminen === 'EiHuomioida' &&
-    lisavaatimukset?.suomessaSuoritettujenOpintojenHuomioiminen ===
-      'EiHuomioida' &&
-    !shouldShowEiEdellytetaOsaamisenTaydentamista(lisavaatimukset)
-  );
-};
-
 export const initOrUpdateMyonteinenKelpoisuusPaatosUO = (
   currentKelpoisuudenLisavaatimukset: KelpoisuudenLisavaatimukset,
   updatedKelpoisuudenLisavaatimukset: Partial<KelpoisuudenLisavaatimukset>,
@@ -105,7 +68,7 @@ export const initOrUpdateMyonteinenKelpoisuusPaatosUO = (
   tobe.erotKoulutuksessa =
     tobe.erotKoulutuksessa ?? emptyErotKoulutuksessa(kelpoisuusKey);
 
-  tobe.korvaavaToimenpide = shouldShowKelpoisuusKorvaavaToimenpide(tobe)
+  tobe.korvaavaToimenpide = shouldShowKorvaavaToimenpide(tobe)
     ? initOrUpdateKorvaavaToimenpide(tobe.korvaavaToimenpide)
     : null;
   if (!tobe.ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan) {

@@ -1,16 +1,13 @@
 import { Stack } from '@mui/material';
 import React, { useMemo } from 'react';
 
+import { AmmattikokemusJaOpinnotYhdessaComponent } from '@/src/app/hakemus/paatostiedot/components/AmmattikokemusJaOpinnotYhdessaComponent';
 import { InFoTeksti } from '@/src/app/hakemus/paatostiedot/components/Info';
-import { AmmattikokemusJaOpinnotYhdessaComponent } from '@/src/app/hakemus/paatostiedot/components/kelpoisuus/uo/AmmattikokemusJaOpinnotYhdessaComponent';
 import { ErotKoulutuksessaComponent } from '@/src/app/hakemus/paatostiedot/components/kelpoisuus/uo/ErotKoulutuksessaComponent';
 import { HuomioiminenRadioGroup } from '@/src/app/hakemus/paatostiedot/components/kelpoisuus/uo/HuomioiminenRadioGroup';
 import {
   getSovellettuTilanneOptions,
   initOrUpdateMyonteinenKelpoisuusPaatosUO,
-  shouldShowEiEdellytetaOsaamisenTaydentamista,
-  shouldShowKaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja,
-  shouldShowKelpoisuusKorvaavaToimenpide,
 } from '@/src/app/hakemus/paatostiedot/components/kelpoisuus/uo/kelpoisuusUOUtils';
 import { KorvaavaToimenpideComponent } from '@/src/app/hakemus/paatostiedot/components/KorvaavaToimenpide';
 import {
@@ -21,6 +18,9 @@ import {
   emptyErotKoulutuksessa,
   initOrUpdateErotKoulutuksessa,
   koulutusEroModel,
+  shouldShowEiEdellytetaOsaamisenTaydentamista,
+  shouldShowKaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja,
+  shouldShowKorvaavaToimenpide,
 } from '@/src/app/hakemus/paatostiedot/paatostietoUtils';
 import { OphSelectFormFieldPatched } from '@/src/components/OphSelectFormFieldPatched';
 import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
@@ -153,7 +153,7 @@ export const MyonteinenKelpoisuusPaatosUO: React.FC<
         updateLisavaatimukset={updateKelpoisuudenLisavaatimukset}
         t={t}
       />
-      {shouldShowKelpoisuusKorvaavaToimenpide(lisavaatimukset) && (
+      {shouldShowKorvaavaToimenpide(lisavaatimukset) && (
         <KorvaavaToimenpideComponent
           korvaavaToimenpide={lisavaatimukset?.korvaavaToimenpide}
           label={t(
