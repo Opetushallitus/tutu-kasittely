@@ -114,6 +114,8 @@ export type MyonteisenPaatoksenLisavaatimukset = {
   ammattikokemuksenHuomioiminen?: AmmattikokemuksenHuomioiminen | null;
   suomessaSuoritettujenOpintojenHuomioiminen?: SuomessaSuoritettujenOpintojenHuomioiminen | null;
   korvaavaToimenpide?: KorvaavaToimenpide | null;
+  ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan?: boolean;
+  ammattikokemusJaOpinnotYhdessaTasmennys?: string | null;
   oikeustieteenMaisteriLisavaatimukset?: OikeustieteenMaisteriLisavaatimukset | null;
   muuTilannekuvaus?: string | null;
 };

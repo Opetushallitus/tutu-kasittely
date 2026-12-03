@@ -8,6 +8,7 @@ import React, { useMemo } from 'react';
 
 import { SovellettuTilanneOikeustieteenMaisteri } from './oikeustieteenmaisteri/SovellettuTilanneOikeustieteenMaisteri';
 
+import { AmmattikokemusJaOpinnotYhdessaComponent } from '@/src/app/hakemus/paatostiedot/components/AmmattikokemusJaOpinnotYhdessaComponent';
 import { InFoTeksti } from '@/src/app/hakemus/paatostiedot/components/Info';
 import { KorvaavaToimenpideComponent } from '@/src/app/hakemus/paatostiedot/components/KorvaavaToimenpide';
 import { Tilannekuvaus } from '@/src/app/hakemus/paatostiedot/components/Tilannekuvaus';
@@ -36,6 +37,8 @@ import {
   emptyErotKoulutuksessaForModel,
   initOrUpdateErotKoulutuksessa,
   setKoulutusEroValues,
+  shouldShowEiEdellytetaOsaamisenTaydentamista,
+  shouldShowKaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja,
 } from '@/src/app/hakemus/paatostiedot/paatostietoUtils';
 import { TFunction } from '@/src/lib/localization/hooks/useTranslations';
 import { NamedBoolean } from '@/src/lib/types/common';
@@ -239,6 +242,14 @@ const Lisavalinnat = ({
           />
         )}
       />
+      <AmmattikokemusJaOpinnotYhdessaComponent
+        korvaavatKokonaan={
+          lisavaatimukset?.ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan
+        }
+        tasmennys={lisavaatimukset?.ammattikokemusJaOpinnotYhdessaTasmennys}
+        updateLisavaatimukset={updateLisavaatimukset}
+        t={t}
+      />
       {lisavaatimukset?.korvaavaToimenpide && (
         <KorvaavaToimenpideComponent
           korvaavaToimenpide={lisavaatimukset?.korvaavaToimenpide}
@@ -263,15 +274,22 @@ const Lisavalinnat = ({
           showTaydentavienOpintojenAiheet={showTaydentavienOpintojenAiheet}
         />
       )}
-      {lisavaatimukset?.suomessaSuoritettujenOpintojenHuomioiminen ===
-        'EiHuomioida' &&
-        lisavaatimukset?.ammattikokemuksenHuomioiminen === 'EiHuomioida' && (
-          <InFoTeksti
-            infoTeksti={t(
-              'hakemus.paatos.myonteinenPaatos.uo.kaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja',
-            )}
-          />
-        )}
+      {shouldShowEiEdellytetaOsaamisenTaydentamista(lisavaatimukset) && (
+        <InFoTeksti
+          infoTeksti={t(
+            'hakemus.paatos.paatostyyppi.kelpoisuus.uo.eiEdellytetaOsaamisenTaydentamista',
+          )}
+        />
+      )}
+      {shouldShowKaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja(
+        lisavaatimukset,
+      ) && (
+        <InFoTeksti
+          infoTeksti={t(
+            'hakemus.paatos.myonteinenPaatos.uo.kaytetaanLahtokohtaisiaOsaamisenTaydentamisenTapoja',
+          )}
+        />
+      )}
     </>
   );
 };

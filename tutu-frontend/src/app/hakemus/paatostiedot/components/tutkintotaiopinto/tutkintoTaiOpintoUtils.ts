@@ -422,17 +422,15 @@ export const initOrUpdateTutkintoTaiOpintoMyonteinenUo = (
     initOrUpdateKorvaavaToimenpide(
       tobe.lahtokohtaisetOsaamisenTaydentamisenTavat,
     );
-  if (
-    shouldShowKorvaavaToimenpide(
-      tobe.ammattikokemuksenHuomioiminen,
-      tobe.suomessaSuoritettujenOpintojenHuomioiminen,
-    )
-  ) {
+  if (shouldShowKorvaavaToimenpide(tobe)) {
     tobe.korvaavaToimenpide = initOrUpdateKorvaavaToimenpide(
       tobe.korvaavaToimenpide,
     );
   } else {
     tobe.korvaavaToimenpide = null;
+  }
+  if (!tobe.ammattikokemusJaOpinnotYhdessaKorvaavatKokonaan) {
+    tobe.ammattikokemusJaOpinnotYhdessaTasmennys = null;
   }
   return tobe;
 };
