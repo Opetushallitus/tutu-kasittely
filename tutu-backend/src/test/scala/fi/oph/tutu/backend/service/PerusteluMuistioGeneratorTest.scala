@@ -267,6 +267,8 @@ class PerusteluMuistioGeneratorTest extends UnitTestBase {
             valmistumisenVahvistusVastaus = Some(ValmistumisenVahvistusVastaus.Myonteinen),
             valmistumisenVahvistusLisatieto = None
           ),
+          valmistuminenVahvistettuTietokannasta = false,
+          valmistuminenVahvistettuTietokannastaLisatieto = None,
           huomiotMuistioon = Some("Muistioon merkittävää tekstiä asiakirjoista -- body")
         )
       ),

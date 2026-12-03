@@ -13,7 +13,10 @@ import {
 import { KaikkiSelvityksetSaatu } from '@/src/app/hakemus/asiakirjat/components/KaikkiSelvityksetSaatu';
 import { AsiakirjaMallejaVastaavistaTutkinnoista } from '@/src/app/hakemus/asiakirjat/components/MallitTutkinnoista';
 import { SuostumusVahvistamiselle } from '@/src/app/hakemus/asiakirjat/components/SuostumusVahvistamiselle';
-import { ValmistumisenVahvistusComponent } from '@/src/app/hakemus/asiakirjat/components/ValmistumisenVahvistus';
+import {
+  ValmistumisenVahvistusComponent,
+  ValmistuminenVahvistettuTietokannastaComponent,
+} from '@/src/app/hakemus/asiakirjat/components/ValmistumisenVahvistus';
 import { FullSpinner } from '@/src/components/FullSpinner';
 import { Muistio } from '@/src/components/Muistio';
 import { SaveRibbon } from '@/src/components/SaveRibbon';
@@ -320,6 +323,10 @@ const AsiakirjaPagePure = ({
             </OphTypography>
           </Stack>
           <SuostumusVahvistamiselle
+            asiakirjaTieto={asiakirjat}
+            updateAsiakirjaTieto={asiakirjaTietoUpdateAction}
+          />
+          <ValmistuminenVahvistettuTietokannastaComponent
             asiakirjaTieto={asiakirjat}
             updateAsiakirjaTieto={asiakirjaTietoUpdateAction}
           />

@@ -200,3 +200,83 @@ export const ValmistumisenVahvistusComponent = ({
     </Stack>
   );
 };
+
+export const ValmistuminenVahvistettuTietokannastaComponent = ({
+  asiakirjaTieto,
+  updateAsiakirjaTieto,
+}: {
+  asiakirjaTieto: AsiakirjaTieto;
+  updateAsiakirjaTieto: AsiakirjaTietoUpdateCallback;
+}) => {
+  const { t } = useTranslations();
+
+  const [
+    valmistuminenVahvistettuTietokannasta,
+    setValmistuminenVahvistettuTietokannasta,
+  ] = useState<boolean>(asiakirjaTieto.valmistuminenVahvistettuTietokannasta);
+  const [
+    valmistuminenVahvistettuTietokannastaLisatieto,
+    setValmistuminenVahvistettuTietokannastaLisatieto,
+  ] = useState<string | null | undefined>(
+    asiakirjaTieto.valmistuminenVahvistettuTietokannastaLisatieto,
+  );
+
+  useEffect(() => {
+    setValmistuminenVahvistettuTietokannasta(
+      asiakirjaTieto.valmistuminenVahvistettuTietokannasta,
+    );
+    setValmistuminenVahvistettuTietokannastaLisatieto(
+      asiakirjaTieto.valmistuminenVahvistettuTietokannastaLisatieto,
+    );
+  }, [
+    asiakirjaTieto.valmistuminenVahvistettuTietokannasta,
+    asiakirjaTieto.valmistuminenVahvistettuTietokannastaLisatieto,
+  ]);
+
+  const handleSetValmistuminenVahvistettuTietokannasta = (value: boolean) => {
+    setValmistuminenVahvistettuTietokannasta(value);
+    updateAsiakirjaTieto({
+      valmistuminenVahvistettuTietokannasta: value,
+    });
+  };
+
+  const handleSetValmistuminenVahvistettuTietokannastaLisatieto = (
+    value: string,
+  ) => {
+    setValmistuminenVahvistettuTietokannastaLisatieto(value);
+    updateAsiakirjaTieto({
+      valmistuminenVahvistettuTietokannastaLisatieto: value,
+    });
+  };
+
+  return (
+    <>
+      <OphCheckbox
+        label={t('hakemus.asiakirjat.valmistumisenVahvistus.tietokannasta')}
+        data-testid="valmistumisen-vahvistus-tietokannasta-checkbox"
+        checked={valmistuminenVahvistettuTietokannasta}
+        onChange={() => {
+          const newValue = !valmistuminenVahvistettuTietokannasta;
+          handleSetValmistuminenVahvistettuTietokannasta(newValue);
+        }}
+      />
+      {valmistuminenVahvistettuTietokannasta && (
+        <OphInputFormField
+          sx={{
+            width: '100%',
+          }}
+          label={t(
+            'hakemus.asiakirjat.valmistumisenVahvistus.tietokannasta.lisatieto',
+          )}
+          value={valmistuminenVahvistettuTietokannastaLisatieto || ''}
+          onChange={(event) =>
+            handleSetValmistuminenVahvistettuTietokannastaLisatieto(
+              event.target.value,
+            )
+          }
+          data-testid="valmistumisen-vahvistus-tietokannasta-lisatieto-input"
+        />
+      )}
+    </>
+  );
+};

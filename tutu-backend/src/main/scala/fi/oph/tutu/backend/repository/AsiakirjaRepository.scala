@@ -47,6 +47,8 @@ class AsiakirjaRepository extends BaseResultHandlers {
         valmistumisenVahvistusSaatu = Option(r.nextTimestamp()).map(_.toLocalDateTime),
         valmistumisenVahvistusVastaus = Option(ValmistumisenVahvistusVastaus.fromString(r.nextString())),
         valmistumisenVahvistusLisatieto = r.nextStringOption(),
+        valmistuminenVahvistettuTietokannasta = r.nextBoolean(),
+        valmistuminenVahvistettuTietokannastaLisatieto = r.nextStringOption(),
         viimeinenAsiakirjaHakijalta = Option(r.nextTimestamp()).map(_.toLocalDateTime),
         huomiotMuistioon = r.nextStringOption(),
         esittelijanHuomioita = r.nextStringOption()
@@ -176,6 +178,8 @@ class AsiakirjaRepository extends BaseResultHandlers {
               a.valmistumisen_vahvistus_saatu,
               a.valmistumisen_vahvistus_vastaus,
               a.valmistumisen_vahvistus_lisatieto,
+              a.valmistuminen_vahvistettu_tietokannasta,
+              a.valmistuminen_vahvistettu_tietokannasta_lisatieto,
               a.viimeinen_asiakirja_hakijalta,
               a.huomiot_muistioon,
               a.esittelijan_huomioita
@@ -214,6 +218,8 @@ class AsiakirjaRepository extends BaseResultHandlers {
         valmistumisen_vahvistus_saatu,
         valmistumisen_vahvistus_vastaus,
         valmistumisen_vahvistus_lisatieto,
+        valmistuminen_vahvistettu_tietokannasta,
+        valmistuminen_vahvistettu_tietokannasta_lisatieto,
         viimeinen_asiakirja_hakijalta,
         huomiot_muistioon,
         esittelijan_huomioita,
@@ -233,6 +239,8 @@ class AsiakirjaRepository extends BaseResultHandlers {
         ${asiakirja.valmistumisenVahvistus.valmistumisenVahvistusSaatu.map(java.sql.Timestamp.valueOf).orNull},
         $valmistumisenVahvistusVastausOrNull::valmistumisen_vahvistus_vastaus_enum,
         ${asiakirja.valmistumisenVahvistus.valmistumisenVahvistusLisatieto.orNull},
+        ${asiakirja.valmistuminenVahvistettuTietokannasta},
+        ${asiakirja.valmistuminenVahvistettuTietokannastaLisatieto.orNull},
         ${asiakirja.viimeinenAsiakirjaHakijalta.map(java.sql.Timestamp.valueOf).orNull},
         ${asiakirja.huomiotMuistioon},
         ${asiakirja.esittelijanHuomioita},
@@ -534,6 +542,8 @@ class AsiakirjaRepository extends BaseResultHandlers {
             .orNull},
             valmistumisen_vahvistus_vastaus = $valmistumisenVahvistusVastausOrNull::valmistumisen_vahvistus_vastaus_enum,
             valmistumisen_vahvistus_lisatieto = ${asiakirja.valmistumisenVahvistus.valmistumisenVahvistusLisatieto.orNull},
+            valmistuminen_vahvistettu_tietokannasta = ${asiakirja.valmistuminenVahvistettuTietokannasta},
+            valmistuminen_vahvistettu_tietokannasta_lisatieto = ${asiakirja.valmistuminenVahvistettuTietokannastaLisatieto.orNull},
             viimeinen_asiakirja_hakijalta = ${asiakirja.viimeinenAsiakirjaHakijalta
             .map(java.sql.Timestamp.valueOf)
             .orNull},

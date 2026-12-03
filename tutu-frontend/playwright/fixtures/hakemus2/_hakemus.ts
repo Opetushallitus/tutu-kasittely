@@ -58,6 +58,7 @@ export const _hakemus: Hakemus = {
       valmistumisenVahvistusVastaus: null,
       valmistumisenVahvistusLisatieto: null,
     },
+    valmistuminenVahvistettuTietokannasta: false,
   },
   hakemusKoskee: 5,
   lomakkeenKieli: 'fi',

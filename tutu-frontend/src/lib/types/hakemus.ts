@@ -92,6 +92,8 @@ export type AsiakirjaTieto = {
   apHakemus?: boolean | null;
   suostumusVahvistamiselleSaatu: boolean;
   valmistumisenVahvistus: ValmistumisenVahvistus;
+  valmistuminenVahvistettuTietokannasta: boolean;
+  valmistuminenVahvistettuTietokannastaLisatieto?: string | null;
   huomiotMuistioon?: string;
   esittelijanHuomioita?: string;
 };

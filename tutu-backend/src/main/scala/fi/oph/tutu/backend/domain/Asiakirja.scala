@@ -83,6 +83,14 @@ case class DbAsiakirja(
   )
   valmistumisenVahvistusLisatieto: Option[String],
   @(Schema @field)(
+    requiredMode = RequiredMode.NOT_REQUIRED
+  )
+  valmistuminenVahvistettuTietokannasta: Boolean,
+  @(Schema @field)(
+    requiredMode = RequiredMode.NOT_REQUIRED
+  )
+  valmistuminenVahvistettuTietokannastaLisatieto: Option[String],
+  @(Schema @field)(
     example = "2025-06-14T10:59:47.597Z",
     requiredMode = RequiredMode.NOT_REQUIRED,
     maxLength = 50
@@ -115,6 +123,8 @@ case class Asiakirja(
     valmistumisenVahvistusVastaus = None,
     valmistumisenVahvistusLisatieto = None
   ),
+  valmistuminenVahvistettuTietokannasta: Boolean = false,
+  valmistuminenVahvistettuTietokannastaLisatieto: Option[String] = None,
   pyydettavatAsiakirjat: Seq[PyydettavaAsiakirja] = Seq.empty,
   asiakirjamallitTutkinnoista: Map[AsiakirjamalliLahde, AsiakirjamalliTutkinnosta] = Map.empty,
   viimeinenAsiakirjaHakijalta: Option[LocalDateTime] = None,
@@ -140,6 +150,8 @@ case class Asiakirja(
       valmistumisenVahvistusVastaus = dbAsiakirja.valmistumisenVahvistusVastaus,
       valmistumisenVahvistusLisatieto = dbAsiakirja.valmistumisenVahvistusLisatieto
     ),
+    valmistuminenVahvistettuTietokannasta = dbAsiakirja.valmistuminenVahvistettuTietokannasta,
+    valmistuminenVahvistettuTietokannastaLisatieto = dbAsiakirja.valmistuminenVahvistettuTietokannastaLisatieto,
     pyydettavatAsiakirjat = pyydettavatAsiakirjat,
     asiakirjamallitTutkinnoista = asiakirjamallitTutkinnoista,
     viimeinenAsiakirjaHakijalta = dbAsiakirja.viimeinenAsiakirjaHakijalta,
@@ -169,6 +181,9 @@ class AsiakirjaDeserializer extends JsonDeserializer[Asiakirja] {
       val suostumusVahvistamiselleSaatu = Option(node.get("suostumusVahvistamiselleSaatu"))
         .exists(n => !n.isNull && n.asBoolean())
 
+      val valmistuminenVahvistettuTietokannasta = Option(node.get("valmistuminenVahvistettuTietokannasta"))
+        .exists(n => !n.isNull && n.asBoolean())
+
       // Parse Option[String] fields
       val allekirjoituksetTarkistettuLisatiedot = Option(node.get("allekirjoituksetTarkistettuLisatiedot"))
         .filterNot(_.isNull)
@@ -192,6 +207,11 @@ class AsiakirjaDeserializer extends JsonDeserializer[Asiakirja] {
       val esittelijanHuomioita = Option(node.get("esittelijanHuomioita"))
         .filterNot(_.isNull)
         .map(_.asText)
+
+      val valmistuminenVahvistettuTietokannastaLisatieto =
+        Option(node.get("valmistuminenVahvistettuTietokannastaLisatieto"))
+          .filterNot(_.isNull)
+          .map(_.asText)
 
       // Parse Option[Boolean] field
       val apHakemus = Option(node.get("apHakemus")) match {
@@ -255,6 +275,8 @@ class AsiakirjaDeserializer extends JsonDeserializer[Asiakirja] {
         apHakemus = apHakemus,
         suostumusVahvistamiselleSaatu = suostumusVahvistamiselleSaatu,
         valmistumisenVahvistus = valmistumisenVahvistus,
+        valmistuminenVahvistettuTietokannasta = valmistuminenVahvistettuTietokannasta,
+        valmistuminenVahvistettuTietokannastaLisatieto = valmistuminenVahvistettuTietokannastaLisatieto,
         pyydettavatAsiakirjat = pyydettavatAsiakirjat,
         asiakirjamallitTutkinnoista = asiakirjamallitTutkinnoista,
         viimeinenAsiakirjaHakijalta = viimeinenAsiakirjaHakijalta,
