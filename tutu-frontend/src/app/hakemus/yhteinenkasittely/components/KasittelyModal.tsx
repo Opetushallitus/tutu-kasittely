@@ -65,6 +65,9 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
       tyopariId: _tyopariId,
       aihe: _aihe,
     });
+    setTyopari(_tyopariId);
+    setKysymys(_kysymys ?? '');
+    setAihe(_aihe);
   }, [viesti]);
 
   const handleSetTyopari = (tyopariId?: string) => {
@@ -191,6 +194,8 @@ export const JatkoKasittelyModal: React.FC<JatkoKasittelyModalProps> = ({
       kysymys: _kysymys,
       tyopariId: _tyopariId,
     });
+    setTyopari(_tyopariId);
+    setKysymys(_kysymys ?? '');
   }, [viesti]);
 
   const handleSetTyopari = (tyopariId?: string) => {
