@@ -49,14 +49,31 @@ async function navigateToMyonteinenPaatosUO(page: Page): Promise<void> {
   );
 }
 
+const OPETETTAVA_AINE_SOVELLETTU_TILANNE_LABELS: Record<string, string> = {
+  aine60: 'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.aine 60',
+  aine60A: 'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.aine 60 A',
+  aine60B: 'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.aine 60 B',
+  muuAine60: 'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.muuAine60',
+  aine120: 'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.aine 120',
+  aine120A: 'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.aine 120 A',
+  muuAine120: 'hakemus.paatos.myonteinenPaatos.uo.sovellettuTilanne.muuAine120',
+};
+
+const OPETETTAVA_AINE_EROT = ['laajuus', 'vaativuus', 'sisalto'];
+
 async function navigateToMyonteinenPaatosUOOpetettavaAine(
   page: Page,
-  sovellettuTilanne: string,
+  sovellettuTilanne?: string,
 ): Promise<void> {
   await navigateToSovellettuTilanneOfMyonteinenTutkintoTaiOpinto(
     page,
     OPETETTAVAN_AINEEN_OPINNOT_MATEMATIIKKA,
     sovellettuTilanne,
+    {
+      sovellettuTilanne: sovellettuTilanne
+        ? OPETETTAVA_AINE_SOVELLETTU_TILANNE_LABELS[sovellettuTilanne]
+        : undefined,
+    },
   );
 }
 
@@ -906,9 +923,20 @@ test.describe('Info-ilmoitus', () => {
   });
 });
 
-test.describe('Opetettavan aineen opinnot: eiKoulutusEroja-ilmoitus', () => {
-  for (const sovellettuTilanne of ['aine1', 'aine4']) {
-    test(`näytetään sovelletulla tilanteella ${sovellettuTilanne}`, async ({
+test.describe('Opetettavan aineen opinnot: sovellettu tilanne', () => {
+  test('dropdownissa seitsemän aine-vaihtoehtoa', async ({ page }) => {
+    await navigateToMyonteinenPaatosUOOpetettavaAine(page);
+
+    await page
+      .getByTestId('myonteinenPaatos-uo-sovellettuTilanne-select')
+      .click();
+    await expect(
+      page.locator('ul[role="listbox"] li[role="option"]:visible'),
+    ).toHaveText(Object.values(OPETETTAVA_AINE_SOVELLETTU_TILANNE_LABELS));
+  });
+
+  for (const sovellettuTilanne of ['aine60', 'aine120']) {
+    test(`${sovellettuTilanne}: näytetään eiKoulutusEroja-ilmoitus`, async ({
       page,
     }) => {
       await navigateToMyonteinenPaatosUOOpetettavaAine(page, sovellettuTilanne);
@@ -922,63 +950,57 @@ test.describe('Opetettavan aineen opinnot: eiKoulutusEroja-ilmoitus', () => {
     });
   }
 
-  test('ei näytetä muulla sovelletulla tilanteella (aine2)', async ({
-    page,
-  }) => {
-    await navigateToMyonteinenPaatosUOOpetettavaAine(page, 'aine2');
+  for (const sovellettuTilanne of ['aine60A', 'aine60B', 'aine120A']) {
+    test(`${sovellettuTilanne}: näytetään erot laajuudessa, vaativuudessa ja sisällössä ilman tarkennuksia`, async ({
+      page,
+    }) => {
+      await navigateToMyonteinenPaatosUOOpetettavaAine(page, sovellettuTilanne);
 
-    await expect(
-      page.getByText('hakemus.paatos.myonteinenPaatos.uo.eiKoulutusEroja'),
-    ).toBeHidden();
-    await expect(
-      page.getByTestId('uo-ammattikokemuksenHuomioiminen-radio'),
-    ).toBeVisible();
-  });
-});
-
-test.describe('Opetettavan aineen opinnot: erotKoulutuksessa-tarkennukset', () => {
-  test('neljä eroa näytetään', async ({ page }) => {
-    await navigateToMyonteinenPaatosUOOpetettavaAine(page, 'aine2');
-
-    for (const eroName of ['ero1', 'ero2', 'ero3', 'ero4']) {
       await expect(
-        page.getByTestId(`myonteinenPaatos-uo-erotKoulutuksessa-${eroName}`),
+        page.getByText('hakemus.paatos.myonteinenPaatos.uo.eiKoulutusEroja'),
+      ).toBeHidden();
+      for (const eroName of OPETETTAVA_AINE_EROT) {
+        await expect(
+          page.getByTestId(`myonteinenPaatos-uo-erotKoulutuksessa-${eroName}`),
+        ).toBeVisible();
+      }
+      await expect(
+        page.getByTestId('myonteinenPaatos-uo-erotKoulutuksessa-ero1'),
+      ).toHaveCount(0);
+      await expect(
+        page.getByTestId('uo-ammattikokemuksenHuomioiminen-radio'),
       ).toBeVisible();
-    }
-  });
+      await expect(
+        page.getByTestId('uo-suomessaSuoritettujenOpintojenHuomioiminen-radio'),
+      ).toBeVisible();
+    });
+  }
 
-  test('eron valinta avaa tarkennusvalintaruudut ja lähettää PUT-kutsun oikealla erot-taulukolla', async ({
+  test('eron valinta lähettää PUT-kutsun oikealla erot-taulukolla', async ({
     page,
   }) => {
-    await navigateToMyonteinenPaatosUOOpetettavaAine(page, 'aine2');
-
-    const tarkennus1Checkbox = page.getByTestId(
-      'erotKoulutuksessa-ero1-tarkennus1',
-    );
-    const tarkennus2Checkbox = page.getByTestId(
-      'erotKoulutuksessa-ero1-tarkennus2',
-    );
-
-    await expect(tarkennus1Checkbox).toBeHidden();
-    await expect(tarkennus2Checkbox).toBeHidden();
+    await navigateToMyonteinenPaatosUOOpetettavaAine(page, 'aine60A');
 
     await expectRequestData(
       page,
       PAATOS_URL,
-      page.getByTestId('myonteinenPaatos-uo-erotKoulutuksessa-ero1').click(),
+      page
+        .getByTestId('myonteinenPaatos-uo-erotKoulutuksessa-vaativuus')
+        .click(),
       {
         paatosTiedot: [
           {
             rinnastettavatTutkinnotTaiOpinnot: [
               {
                 myonteisenPaatoksenLisavaatimukset: {
+                  sovellettuTilanne: 'aine60A',
                   erotKoulutuksessa: {
                     erot: [
-                      { name: 'ero1', value: true },
-                      { name: 'ero2', value: false },
-                      { name: 'ero3', value: false },
-                      { name: 'ero4', value: false },
+                      { name: 'laajuus', value: false },
+                      { name: 'vaativuus', value: true },
+                      { name: 'sisalto', value: false },
                     ],
+                    eroTarkennukset: {},
                   },
                 },
               },
@@ -987,87 +1009,64 @@ test.describe('Opetettavan aineen opinnot: erotKoulutuksessa-tarkennukset', () =
         ],
       },
     );
-
-    await expect(tarkennus1Checkbox).toBeVisible();
-    await expect(tarkennus2Checkbox).toBeVisible();
+    await expect(
+      page.getByTestId(/^erotKoulutuksessa-.*-tarkennus/),
+    ).toHaveCount(0);
   });
 
-  test('tarkennuksen valinta lähettää PUT-kutsun oikealla tarkennustaulukolla', async ({
-    page,
-  }) => {
-    await navigateToMyonteinenPaatosUOOpetettavaAine(page, 'aine2');
-
-    await expectRequestData(
+  for (const sovellettuTilanne of ['muuAine60', 'muuAine120']) {
+    test(`${sovellettuTilanne}: näytetään tilannekuvaus ja se tallennetaan`, async ({
       page,
-      PAATOS_URL,
-      page.getByTestId('myonteinenPaatos-uo-erotKoulutuksessa-ero1').click(),
-      {},
-    );
+    }) => {
+      await navigateToMyonteinenPaatosUOOpetettavaAine(page, sovellettuTilanne);
 
-    await expectRequestData(
-      page,
-      PAATOS_URL,
-      page.getByTestId('erotKoulutuksessa-ero1-tarkennus1').click(),
-      {
-        paatosTiedot: [
-          {
-            rinnastettavatTutkinnotTaiOpinnot: [
-              {
-                myonteisenPaatoksenLisavaatimukset: {
-                  erotKoulutuksessa: {
-                    eroTarkennukset: {
-                      ero1: [
-                        { name: 'tarkennus1', value: true },
-                        { name: 'tarkennus2', value: false },
-                      ],
-                    },
-                  },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    );
-  });
+      await expect(
+        page.getByText(
+          'hakemus.paatos.paatostyyppi.kelpoisuus.uo.muu.kuvaile.otsikko',
+        ),
+      ).toBeVisible();
+      for (const key of [
+        'erot',
+        'lahtokohtaisetTaydennysTavat',
+        'ammattikokemuksenHuomioiminen',
+        'suomessaSuoritettujenOpintojenHuomioiminen',
+      ]) {
+        await expect(
+          page.getByText(
+            `hakemus.paatos.paatostyyppi.kelpoisuus.uo.muu.kuvaile.${key}`,
+            { exact: true },
+          ),
+        ).toBeVisible();
+      }
+      await expect(
+        page.getByTestId('uo-ammattikokemuksenHuomioiminen-radio'),
+      ).toBeHidden();
 
-  test('tarkennuksen poistaminen lähettää PUT-kutsun', async ({ page }) => {
-    await navigateToMyonteinenPaatosUOOpetettavaAine(page, 'aine2');
-
-    await expectRequestData(
-      page,
-      PAATOS_URL,
-      page.getByTestId('myonteinenPaatos-uo-erotKoulutuksessa-ero1').click(),
-      {},
-    );
-
-    const tarkennus1Checkbox = page.getByTestId(
-      'erotKoulutuksessa-ero1-tarkennus1',
-    );
-
-    await expectRequestData(page, PAATOS_URL, tarkennus1Checkbox.click(), {});
-
-    await expectRequestData(page, PAATOS_URL, tarkennus1Checkbox.click(), {
-      paatosTiedot: [
+      await expectRequestData(
+        page,
+        PAATOS_URL,
+        page
+          .getByTestId('myonteinenPaatos-uo-muuTilannekuvaus-input')
+          .getByRole('textbox')
+          .first()
+          .fill('Tilannekuvaus'),
         {
-          rinnastettavatTutkinnotTaiOpinnot: [
+          paatosTiedot: [
             {
-              myonteisenPaatoksenLisavaatimukset: {
-                erotKoulutuksessa: {
-                  eroTarkennukset: {
-                    ero1: [
-                      { name: 'tarkennus1', value: false },
-                      { name: 'tarkennus2', value: false },
-                    ],
+              rinnastettavatTutkinnotTaiOpinnot: [
+                {
+                  myonteisenPaatoksenLisavaatimukset: {
+                    sovellettuTilanne,
+                    muuTilannekuvaus: 'Tilannekuvaus',
                   },
                 },
-              },
+              ],
             },
           ],
         },
-      ],
+      );
     });
-  });
+  }
 });
 
 test.describe('Oppilaan- ja opinto-ohjaustehtävät', () => {

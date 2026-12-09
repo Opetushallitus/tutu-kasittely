@@ -3,10 +3,16 @@ import React from 'react';
 import { OphSelectFormFieldPatched } from '@/src/components/OphSelectFormFieldPatched';
 import { TFunction } from '@/src/lib/localization/hooks/useTranslations';
 
+// eiEroja: "Ei eroja koulutuksessa" -ilmoitus lisävalintojen sijaan
+// tilannekuvaus: vapaatekstikenttä lisävalintojen sijaan
+// undefined: normaali polku erot koulutuksessa -valintoineen
+export type SovellettuTilanneKind = 'eiEroja' | 'tilannekuvaus';
+
 export type SovellettuTilanneOption = {
   value: string;
   tKey?: string;
   ordinal?: string;
+  kind?: SovellettuTilanneKind;
 };
 
 export type SovellettuTilanneProps = {

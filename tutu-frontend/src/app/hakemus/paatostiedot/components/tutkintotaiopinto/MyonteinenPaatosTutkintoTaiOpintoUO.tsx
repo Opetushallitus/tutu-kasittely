@@ -27,7 +27,6 @@ import {
   shouldShowTilannekuvaus,
   SOVELLETTU_TILANNE_BY_ENTITY,
   TILANNEKUVAUS_KUVAILU_KEYS_BY_ENTITY,
-  translationForEroTarkennus,
 } from '@/src/app/hakemus/paatostiedot/components/tutkintotaiopinto/tutkintoTaiOpintoUtils';
 import {
   AMMATTIKOKEMUKSEN_HUOMIOIMINEN_OPTIONS,
@@ -129,8 +128,7 @@ const Lisavalinnat = ({
                             <OphCheckbox
                               key={tarkennus.name}
                               data-testid={`erotKoulutuksessa-${ero.name}-${tarkennus.name}`}
-                              label={translationForEroTarkennus(
-                                t,
+                              label={t(
                                 `hakemus.paatos.myonteinenPaatos.uo.erotKoulutuksessa.${ResolvedEntity[selectedEntity]}.${ero.name}.${tarkennus.name}`,
                               )}
                               checked={tarkennus.value}
