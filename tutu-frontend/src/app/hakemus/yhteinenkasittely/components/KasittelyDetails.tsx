@@ -270,6 +270,7 @@ const ViestiBox: React.FC<ViestiProps> = ({ viesti, openEditModal }) => {
     </OphTypography>
   ) : (
     <Link
+      data-testid={`viesti-${viesti.id}__open-modal-link`}
       sx={{
         display: 'flex',
         alignContent: 'center',
@@ -288,6 +289,7 @@ const ViestiBox: React.FC<ViestiProps> = ({ viesti, openEditModal }) => {
   return (
     <React.Fragment key={viesti.id}>
       <Box
+        data-testid={`viesti-${viesti.id}`}
         sx={{
           border: DEFAULT_BOX_BORDER,
           borderRadius: '4px',

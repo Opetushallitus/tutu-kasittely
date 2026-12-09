@@ -37,6 +37,7 @@ interface UusiKasittelyModalProps {
   open: boolean;
   handleClose: () => void;
   handleSend: (laheta: boolean) => void;
+  handleDelete: (id?: string) => void;
   setTyopari: (tyopariId?: string) => void;
   setKysymys: (kysymys: string) => void;
   setAihe: (aiheId?: string) => void;
@@ -49,10 +50,13 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
   open,
   handleClose,
   handleSend,
+  handleDelete,
   setTyopari,
   setKysymys,
   setAihe,
 }) => {
+  const { showConfirmation } = useGlobalConfirmationModal();
+
   const [state, setState] = useState(
     {} as { kysymys?: string; tyopariId?: string; aihe?: string },
   );
@@ -83,6 +87,7 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
   };
 
   const { t } = useTranslations();
+
   return (
     <Modal
       open={open}
@@ -143,18 +148,42 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
             data-testid="yhteinenkasittely-uusiKasittely-kysymys"
             {...(state.kysymys ? { defaultValue: state.kysymys } : {})}
           />
-          <Stack justifyContent="flex-end" direction="row" spacing={2}>
-            <OphButton onClick={handleClose}>{t('yleiset.peruuta')}</OphButton>
-            <OphButton onClick={() => handleSend(false)}>
-              {t('hakemus.yhteinenkasittely.uusiKasittely.tallenna')}
-            </OphButton>
-            <OphButton
-              variant="contained"
-              onClick={() => handleSend(true)}
-              data-testid="yhteinenkasittely-uusiKasittely-laheta"
-            >
-              {t('hakemus.yhteinenkasittely.uusiKasittely.laheta')}
-            </OphButton>
+          <Stack justifyContent="space-between" direction="row">
+            {viesti?.id && (
+              <OphButton
+                data-testid="yhteinenkasittely-modal__poista-button"
+                startIcon={<DeleteOutlinedIcon />}
+                onClick={() =>
+                  showConfirmation({
+                    header: t('hakemus.yhteinenkasittely.poistaKysymys.header'),
+                    content: t(
+                      'hakemus.yhteinenkasittely.poistaKysymys.content',
+                    ),
+                    confirmButtonText: t(
+                      'hakemus.yhteinenkasittely.poistaKysymys.confirmButton',
+                    ),
+                    handleConfirmAction: () => handleDelete(viesti.id),
+                  })
+                }
+              >
+                {t('hakemus.yhteinenkasittely.jatkoKasittely.poista')}
+              </OphButton>
+            )}
+            <Stack justifyContent="flex-end" direction="row" spacing={2}>
+              <OphButton onClick={handleClose}>
+                {t('yleiset.peruuta')}
+              </OphButton>
+              <OphButton onClick={() => handleSend(false)}>
+                {t('hakemus.yhteinenkasittely.uusiKasittely.tallenna')}
+              </OphButton>
+              <OphButton
+                variant="contained"
+                onClick={() => handleSend(true)}
+                data-testid="yhteinenkasittely-uusiKasittely-laheta"
+              >
+                {t('hakemus.yhteinenkasittely.uusiKasittely.laheta')}
+              </OphButton>
+            </Stack>
           </Stack>
         </Stack>
       </Box>
@@ -279,6 +308,7 @@ export const JatkoKasittelyModal: React.FC<JatkoKasittelyModalProps> = ({
           <Stack justifyContent="space-between" direction="row">
             {viesti?.id && (
               <OphButton
+                data-testid="yhteinenkasittely-modal__poista-button"
                 startIcon={<DeleteOutlinedIcon />}
                 onClick={() =>
                   showConfirmation({
@@ -353,6 +383,7 @@ export const KasittelyModal: React.FC<KasittelyModalProps> = ({
       open={open}
       handleClose={handleClose}
       handleSend={handleSend}
+      handleDelete={handleDelete}
       setTyopari={setTyopari}
       setKysymys={setKysymys}
       setAihe={setAihe}

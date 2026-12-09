@@ -4,7 +4,10 @@ import { test, expect, Route, Page } from '@playwright/test';
 
 import { mockAll } from './mocks';
 
-import { YkViestiTyyppi } from '@/src/lib/types/yhteinenkasittely';
+import {
+  YhteinenKasittely,
+  YkViestiTyyppi,
+} from '@/src/lib/types/yhteinenkasittely';
 
 test.beforeEach(mockAll);
 
@@ -250,5 +253,165 @@ test.describe('Vastauksen lähettäminen mahdollista vain vastaanottajalle', () 
         (followUp?.to ?? initial.to) === 'me',
       );
     });
+  });
+});
+
+test.describe('Viestin poisto', () => {
+  const getRequestOnDeleteViestiAction = async (
+    page: Page,
+    hakemusId: string,
+    viestiId: string,
+    action: () => void,
+  ) => {
+    const [request] = await Promise.all([
+      page.waitForRequest(
+        (req) =>
+          req
+            .url()
+            .includes(
+              `/api/hakemus/${hakemusId}/yhteinenkasittely/${viestiId}`,
+            ) && req.method() === 'DELETE',
+      ),
+      action(),
+    ]);
+    return request;
+  };
+
+  test('Aloituskysymyksen poisto', async ({ page }) => {
+    await page.route(
+      '**/tutu-backend/api/hakemus/*/yhteinenkasittely*',
+      async (route: Route) => {
+        if (route.request().method() !== 'GET') {
+          await route.fallback();
+          return;
+        }
+
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([
+            {
+              aloitusViesti: {
+                id: 'q-3',
+                lahettaja: 'sender',
+                lahettajaOid: '1.2.246.562.24.999999999999',
+                vastaanottaja: 'receiver',
+                vastaanottajaOid: '1.2.246.562.24.999999999998',
+                viesti: 'Aloituskysymys',
+                luotu: '2026-02-01T08:05:00.000Z',
+                lahetetty: undefined,
+                aihe: 'kelpoisuus',
+                tyyppi: YkViestiTyyppi.kysymys,
+              },
+              jatkoKasittelyt: [],
+            },
+          ] as YhteinenKasittely[]),
+        });
+      },
+    );
+
+    await page.goto(
+      '/tutu-frontend/hakemus/1.2.246.562.10.00000000001/yhteinenkasittely',
+    );
+
+    // Verify initial conditions
+    await expect(page.getByTestId('kysymys-q-3')).toBeVisible();
+
+    // Open modal
+    await page.getByTestId('kysymys-q-3').click();
+
+    // Delete message
+    await page.getByTestId('yhteinenkasittely-modal__poista-button').click();
+    const request = await getRequestOnDeleteViestiAction(
+      page,
+      '1.2.246.562.10.00000000001',
+      'q-3',
+      () => page.getByTestId('modal-confirm-button').click(),
+    );
+
+    // Verify Delete request
+    expect(request.method()).toBe('DELETE');
+    expect(request.url()).toEqual(
+      expect.stringMatching(
+        /\/api\/hakemus\/1.2.246.562.10.00000000001\/yhteinenkasittely\/q-3$/,
+      ),
+    );
+  });
+
+  test('Jatkokysymyksen poisto', async ({ page }) => {
+    await page.route(
+      '**/tutu-backend/api/hakemus/*/yhteinenkasittely*',
+      async (route: Route) => {
+        if (route.request().method() !== 'GET') {
+          await route.fallback();
+          return;
+        }
+
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([
+            {
+              aloitusViesti: {
+                id: 'q-4',
+                lahettaja: 'sender',
+                lahettajaOid: '1.2.246.562.24.999999999999',
+                vastaanottaja: 'receiver',
+                vastaanottajaOid: '1.2.246.562.24.999999999998',
+                viesti: 'Aloituskysymys',
+                luotu: '2026-02-01T08:05:00.000Z',
+                lahetetty: '2026-02-01T08:05:00.000Z',
+                aihe: 'kelpoisuus',
+                tyyppi: YkViestiTyyppi.kysymys,
+              },
+              jatkoKasittelyt: [
+                {
+                  id: 'q-5',
+                  lahettaja: 'sender',
+                  lahettajaOid: '1.2.246.562.24.999999999999',
+                  vastaanottaja: 'receiver2',
+                  vastaanottajaOid: '1.2.246.562.24.999999999997',
+                  viesti: 'Jatkokysymys',
+                  luotu: '2026-02-01T08:05:00.000Z',
+                  lahetetty: undefined,
+                  aihe: 'kelpoisuus',
+                  tyyppi: YkViestiTyyppi.jatkokysymys,
+                },
+              ],
+            },
+          ] as YhteinenKasittely[]),
+        });
+      },
+    );
+
+    await page.goto(
+      '/tutu-frontend/hakemus/1.2.246.562.10.00000000001/yhteinenkasittely',
+    );
+
+    // Open Yk list
+    await page.getByTestId('kysymys-q-4').click();
+
+    // Verify initial conditions
+    await expect(page.getByTestId('viesti-q-5')).toBeVisible();
+
+    // Open modal
+    await page.getByTestId('viesti-q-5__open-modal-link').click();
+
+    // Delete message
+    await page.getByTestId('yhteinenkasittely-modal__poista-button').click();
+    const request = await getRequestOnDeleteViestiAction(
+      page,
+      '1.2.246.562.10.00000000001',
+      'q-5',
+      () => page.getByTestId('modal-confirm-button').click(),
+    );
+
+    // Verify Delete request
+    expect(request.method()).toBe('DELETE');
+    expect(request.url()).toEqual(
+      expect.stringMatching(
+        /\/api\/hakemus\/1.2.246.562.10.00000000001\/yhteinenkasittely\/q-5$/,
+      ),
+    );
   });
 });
