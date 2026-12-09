@@ -137,6 +137,8 @@ export default function YhteinenKasittelyPage() {
     viestiLuettu,
     error: kasittelyError,
     updateError,
+    poistaViesti,
+    deleteError,
   } = useYhteinenKasittely(hakemusOid ?? '', sortKey);
 
   const answersFromServer = useMemo(() => {
@@ -179,7 +181,13 @@ export default function YhteinenKasittelyPage() {
       t,
     );
     handleFetchError(addToast, updateError, 'virhe.tallennus', t);
-  }, [kasittelyError, esittelijatError, updateError, addToast, t]);
+    handleFetchError(
+      addToast,
+      deleteError,
+      'virhe.yhteisenkasittelynPoisto',
+      t,
+    );
+  }, [kasittelyError, esittelijatError, updateError, deleteError, addToast, t]);
 
   const merkitseLuetuksi = (panelId?: string) => {
     const kasittely = kasittelyt?.find(
@@ -323,6 +331,24 @@ export default function YhteinenKasittelyPage() {
     }
   };
 
+  const handleDeleteKasittely = (id?: string) => {
+    if (!id) {
+      return;
+    }
+    try {
+      poistaViesti(id);
+      addToast({
+        key: 'virhe.yhteisenkasittelynPoisto',
+        message: t('hakemus.yhteinenkasittely.viestiPoistettu'),
+        type: 'success',
+        timeMs: 2500,
+      });
+      handleModalClose();
+    } catch (error) {
+      handleFetchError(addToast, error, 'virhe.yhteisenkasittelynPoisto', t);
+    }
+  };
+
   return (
     <>
       <UnsavedChangesGuard enabled={answersHasChanges} onDiscard={discard} />
@@ -438,6 +464,7 @@ export default function YhteinenKasittelyPage() {
         parentKasittely={modalParent}
         handleClose={() => handleModalClose()}
         handleSend={handleCreateKasittely}
+        handleDelete={handleDeleteKasittely}
         setTyopari={setTyopari}
         setKysymys={setKysymys}
         setAihe={setAihe}

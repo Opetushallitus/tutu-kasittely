@@ -261,12 +261,7 @@ class YkViestiService(
   ): Unit = {
     ykViestiRepository.haeYkViesti(hakemusOid.toString, viestiId) match {
       case Some(ykViesti) => {
-        // TODO: Välitallennusta ei toteutettu (OPHTUTU-509)
-        // Tässä tulisi tarkistaa että viesti on vain "välitallennettu", eikä vielä lähetetty
-        // vastaanottajalle. Kun välitallennus toteutetaan, muutetaan tätä logiikkaa siten
-        // ettei lähetetyt viestit päädy poistettaviksi
-
-        val viestiaEiLahetetty       = /* Puuttuva logiikka välitallennuksesta */ true
+        val viestiaEiLahetetty       = ykViesti.lahetetty.isEmpty
         val kysyjaPoistaaOmaaViestia = ykViesti.luoja.contains(userOid.toString)
 
         if (viestiaEiLahetetty && kysyjaPoistaaOmaaViestia) {
