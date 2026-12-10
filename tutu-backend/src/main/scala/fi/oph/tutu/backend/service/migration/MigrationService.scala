@@ -9,6 +9,8 @@ import org.json4s.DefaultFormats
 import org.slf4j.{Logger, LoggerFactory}
 import org.springframework.stereotype.{Component, Service}
 
+import java.util.UUID
+import java.util.concurrent.{ExecutorService, Executors, ScheduledExecutorService, TimeUnit}
 import scala.util.{Failure, Success, Try}
 
 /**
@@ -43,6 +45,92 @@ class MigrationService(
 ) {
   val LOG: Logger                           = LoggerFactory.getLogger(classOf[MigrationService])
   implicit val formats: DefaultFormats.type = DefaultFormats
+
+  // Migraatio ajetaan taustasäikeessä, jotta HTTP-kutsu ei aikakatkea (504) ja käynnistä uutta ajoa uudelleenyrityksellä.
+  // Päällekkäinen ajo tyhjentäisi migraatiotaulun kesken ensimmäisen ajon, joten ajo sallitaan vain yksi kerrallaan
+  // kaikkien instanssien kesken tietokannassa olevalla lukolla (vanha_tutu_migration_lock). Ajava instanssi päivittää
+  // lukon heartbeatia; jos se kaatuu, lukko vapautuu itsestään kun heartbeat vanhenee.
+  private val LockStaleAfterSeconds    = 120
+  private val HeartbeatIntervalSeconds = 30
+
+  private val migrationExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable =>
+    val thread = new Thread(runnable, "vanha-tutu-migration")
+    thread.setDaemon(true)
+    thread
+  }
+  private val heartbeatExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { runnable =>
+    val thread = new Thread(runnable, "vanha-tutu-migration-heartbeat")
+    thread.setDaemon(true)
+    thread
+  }
+
+  /**
+   * Käynnistää migraation taustasäikeessä ja palaa heti.
+   *
+   * @param key S3-avain migroitavalle XML-tiedostolle
+   * @return Success(Unit) kun ajo on käynnistetty, Failure(IllegalArgumentException) jos key on virheellinen,
+   *         Failure(MigrationAlreadyRunningException) jos migraatio on jo käynnissä millä tahansa instanssilla
+   */
+  def startMigrationInBackground(key: String): Try[Unit] = Try {
+    if (key == null || key.trim.isEmpty) {
+      throw new IllegalArgumentException("Migration key cannot be null or empty")
+    }
+
+    val lockOwner = UUID.randomUUID().toString
+    if (!vanhaTutuMigrationRepository.tryAcquireMigrationLock(lockOwner, LockStaleAfterSeconds)) {
+      LOG.warn(s"Migraatio on jo käynnissä, hylätään uusi ajo avaimella $key")
+      throw new MigrationAlreadyRunningException("Migration is already running")
+    }
+
+    try {
+      migrationExecutor.execute { () =>
+        runMigrationHoldingLock(key, lockOwner)
+      }
+    } catch {
+      case e: Throwable =>
+        releaseLockQuietly(lockOwner)
+        throw e
+    }
+  }
+
+  private def runMigrationHoldingLock(key: String, lockOwner: String): Unit = {
+    val heartbeat = heartbeatExecutor.scheduleWithFixedDelay(
+      () => refreshLockQuietly(lockOwner),
+      HeartbeatIntervalSeconds.toLong,
+      HeartbeatIntervalSeconds.toLong,
+      TimeUnit.SECONDS
+    )
+
+    try {
+      orchestrateMigration(key) match {
+        case Success(_)         => LOG.info(s"Migraatio valmistui onnistuneesti (key=$key)")
+        case Failure(exception) => LOG.error(s"Migraatio epäonnistui (key=$key)", exception)
+      }
+    } catch {
+      case e: Throwable => LOG.error(s"Migraatio päättyi odottamattomaan virheeseen (key=$key)", e)
+    } finally {
+      heartbeat.cancel(false)
+      releaseLockQuietly(lockOwner)
+    }
+  }
+
+  // Heartbeatin poikkeukset täytyy niellä, koska muuten ajastettu tehtävä lakkaisi ajautumasta.
+  private def refreshLockQuietly(lockOwner: String): Unit =
+    try {
+      if (!vanhaTutuMigrationRepository.refreshMigrationLock(lockOwner)) {
+        LOG.error("Migraatiolukko ei ole enää tämän ajon hallussa, toinen ajo on voinut käynnistyä")
+      }
+    } catch {
+      case e: Exception => LOG.warn("Migraatiolukon heartbeatin päivitys epäonnistui", e)
+    }
+
+  private def releaseLockQuietly(lockOwner: String): Unit =
+    try {
+      vanhaTutuMigrationRepository.releaseMigrationLock(lockOwner)
+    } catch {
+      case e: Exception =>
+        LOG.warn("Migraatiolukon vapautus epäonnistui, lukko vapautuu kun heartbeat vanhenee", e)
+    }
 
   /**
    * Orkestroi koko migraatioprosessin annetulle tiedostolle.
@@ -189,3 +277,5 @@ class MigrationService(
     }
   }
 }
+
+class MigrationAlreadyRunningException(message: String) extends RuntimeException(message)

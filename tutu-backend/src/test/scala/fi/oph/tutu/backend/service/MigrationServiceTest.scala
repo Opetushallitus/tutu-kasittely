@@ -3,7 +3,7 @@ package fi.oph.tutu.backend.service
 import fi.oph.tutu.backend.UnitTestBase
 import fi.oph.tutu.backend.config.migration.ChunkingConfig
 import fi.oph.tutu.backend.repository.migration.{VanhaTutuMigrationRepository, VanhaTutuRepository}
-import fi.oph.tutu.backend.service.migration.{ChunkProcessor, MigrationService}
+import fi.oph.tutu.backend.service.migration.{ChunkProcessor, MigrationAlreadyRunningException, MigrationService}
 import fi.oph.tutu.backend.utils.migration.XmlChunker
 import fi.vm.sade.valinta.dokumenttipalvelu.Dokumenttipalvelu
 import fi.vm.sade.valinta.dokumenttipalvelu.dto.ObjectEntity
@@ -12,11 +12,13 @@ import org.junit.jupiter.api.{BeforeEach, DisplayName, Test}
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{times, verify, when}
+import org.mockito.Mockito.{timeout, times, verify, when}
 import org.mockito.{Mock, MockitoAnnotations}
 
 import java.io.{ByteArrayInputStream, FileInputStream}
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.{CountDownLatch, TimeUnit}
 import java.util.{Collections, UUID}
 import scala.util.{Failure, Success}
 
@@ -112,6 +114,61 @@ class MigrationServiceTest extends UnitTestBase {
     verify(xmlChunker, times(1)).splitXmlStreamIntoChunksAndStore(any(), any())
     verify(chunkProcessor, times(1)).processMigrationChunksIndividually(eqTo(10))
     verify(chunkProcessor, times(1)).cleanupProcessedChunks()
+  }
+
+  @Test
+  @DisplayName("Taustakäynnistys hylkää tyhjän avaimen käynnistämättä ajoa")
+  def testStartMigrationInBackgroundRejectsBlankKey(): Unit = {
+    val result = migrationService.startMigrationInBackground("  ")
+
+    assertTrue(result.isFailure)
+    assertTrue(result.failed.get.isInstanceOf[IllegalArgumentException])
+    verify(vanhaTutuRepository, times(0)).deleteAll
+  }
+
+  @Test
+  @DisplayName("Taustakäynnistys palaa heti ja hylkää päällekkäisen ajon kunnes edellinen on valmis")
+  def testStartMigrationInBackgroundReturnsImmediatelyAndRejectsConcurrentRun(): Unit = {
+    val key         = "test-key"
+    val started     = new CountDownLatch(1)
+    val releaseRun  = new CountDownLatch(1)
+    val firstRunEnd = new RuntimeException("stop after cleanup") // päätetään ajo heti cleanupin jälkeen
+
+    // Simuloidaan tietokannan lukkoa: yksi haltija kerrallaan
+    val lockHolder = new AtomicReference[String](null)
+    when(vanhaTutuMigrationRepository.tryAcquireMigrationLock(any[String], any[Int])).thenAnswer { invocation =>
+      lockHolder.compareAndSet(null, invocation.getArgument[String](0))
+    }
+    when(vanhaTutuMigrationRepository.releaseMigrationLock(any[String])).thenAnswer { invocation =>
+      if (lockHolder.compareAndSet(invocation.getArgument[String](0), null)) 1 else 0
+    }
+
+    when(vanhaTutuRepository.deleteAll).thenAnswer { _ =>
+      started.countDown()
+      releaseRun.await(5, TimeUnit.SECONDS)
+      throw firstRunEnd
+    }
+
+    // Kutsu palaa vaikka ajo on vielä kesken
+    assertTrue(migrationService.startMigrationInBackground(key).isSuccess)
+    assertTrue(started.await(5, TimeUnit.SECONDS))
+
+    // Toinen käynnistys hylätään niin kauan kuin ensimmäinen on käynnissä
+    val second = migrationService.startMigrationInBackground(key)
+    assertTrue(second.isFailure)
+    assertTrue(second.failed.get.isInstanceOf[MigrationAlreadyRunningException])
+    verify(vanhaTutuRepository, times(1)).deleteAll
+
+    // Kun ensimmäinen ajo päättyy (virheeseen), lukko vapautuu ja uusi ajo voidaan käynnistää
+    releaseRun.countDown()
+    val deadline  = System.currentTimeMillis() + 5000
+    var restarted = migrationService.startMigrationInBackground(key)
+    while (restarted.isFailure && System.currentTimeMillis() < deadline) {
+      Thread.sleep(20)
+      restarted = migrationService.startMigrationInBackground(key)
+    }
+    assertTrue(restarted.isSuccess)
+    verify(vanhaTutuRepository, timeout(5000).times(2)).deleteAll
   }
 
   @Test
