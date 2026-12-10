@@ -73,8 +73,6 @@ class MigrationService(
     logFileInfo(fileEntity)
 
     try {
-      // Ensure the stream is reset before processing
-      fileEntity.entity.reset()
       val chunkCount = splitFileIntoChunksAndStore(fileEntity.entity)
 
       // Update total chunks count for all chunks after they are created

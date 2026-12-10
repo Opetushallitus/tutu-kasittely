@@ -24,6 +24,8 @@ import { NamespaceStack } from '../lib/namespaceStack'
 import { GithubActionsStack } from '../lib/githubActionsStack'
 import { UtilityStack } from '../lib/utility-stack'
 import { MonitorStack } from '../lib/monitor-stack'
+import { MigraatioS3Stack } from '../lib/migraatio-s3-stack'
+import { Effect, PolicyStatement } from 'aws-cdk-lib/aws-iam'
 
 const app = new cdk.App()
 
@@ -181,6 +183,11 @@ if (environmentName === 'dev' || environmentName === 'qa' || environmentName ===
     projectName: utilityConfig.repository_regex
   })
 
+  const MigraatioS3 = new MigraatioS3Stack(app, 'MigraatioS3Stack', {
+    kmsKey: Kms.s3KmsKey,
+    env: envEU
+  })
+
   const FargateCluster = new FargateClusterStack(app, 'FargateClusterStack', {
     env: envEU,
     stackName: `${environmentName}-fargate-cluster`,
@@ -211,10 +218,11 @@ if (environmentName === 'dev' || environmentName === 'qa' || environmentName ===
         ENVIRONMENT: environmentName,
         POSTGRESQL_HOST: WebBackendAurora.cluster.clusterEndpoint.hostname,
         POSTGRESQL_PORT: WebBackendAurora.cluster.clusterEndpoint.port,
-        AWS_REGION: envEU.region
+        AWS_REGION: envEU.region,
+        AWS_BUCKET_NAME: MigraatioS3.migrationBucket.bucketName
       }
     },
-    parameter_store_secrets: ['CAS_PASS', 'CAS_USER', 'AWS_BUCKET_NAME', 'OAUTH2_CLIENT', 'OAUTH2_SECRET'],
+    parameter_store_secrets: ['CAS_PASS', 'CAS_USER', 'OAUTH2_CLIENT', 'OAUTH2_SECRET'],
     secrets_manager_secrets: [Secrets.secrets.SESSION_SECRET],
     ecrAccountId: utilityConfig.accountId,
     listener: Alb.albListener,
@@ -226,7 +234,16 @@ if (environmentName === 'dev' || environmentName === 'qa' || environmentName ===
     albPriority: 120,
     privateDnsNamespace: namespace.privateDnsNamespace,
     alarmSnsTopic: Monitor.topic,
-    kmsKeyArns: [Kms.parameterStoreKey.keyArn, Kms.secretsManagerKey.keyArn]
+    kmsKeyArnsForExecutionRole: [Kms.parameterStoreKey.keyArn, Kms.secretsManagerKey.keyArn],
+    kmsKeyArnsForTaskRole: [Kms.s3KmsKey.keyArn],
+    iAmPolicyStatements: [
+      new PolicyStatement({
+        sid: 'AllowGetObjectMigrationBucket',
+        effect: Effect.ALLOW,
+        actions: ['s3:GetObject'],
+        resources: [`${MigraatioS3.migrationBucket.bucketArn}/*`]
+      })
+    ]
   })
 
 } else if (environmentName === 'utility') {
