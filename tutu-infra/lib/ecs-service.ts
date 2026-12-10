@@ -76,7 +76,8 @@ interface EcsServiceStackProps extends StackProps {
     volume: Volume
   }
   alarmSnsTopic: sns.Topic
-  kmsKeyArns: string[]
+  kmsKeyArnsForExecutionRole: string[]
+  kmsKeyArnsForTaskRole: string[]
 }
 
 export class EcsServiceStack extends Stack {
@@ -144,8 +145,17 @@ export class EcsServiceStack extends Stack {
         sid: "AllowKMSDecrypt",
         effect: Effect.ALLOW,
         actions: ["kms:Decrypt"],
-        resources: props.kmsKeyArns
+        resources: props.kmsKeyArnsForExecutionRole
       }))
+
+    taskDefinition.addToTaskRolePolicy(
+      new PolicyStatement({
+        sid: 'AllowKMSDecrypt',
+        effect: Effect.ALLOW,
+        actions: ['kms:Decrypt'],
+        resources: props.kmsKeyArnsForTaskRole
+      })
+    )
 
     props.databaseCluster.grantConnect(taskDefinition.taskRole, props.env_vars.PG_USER)
 
