@@ -180,4 +180,38 @@ class XmlChunkerTest {
     }
   }
 
+  @Test
+  @DisplayName("Säilyttää escapetetut merkit (&amp; &lt; &gt; &quot;) paloissa")
+  def testChunkerPreservesEscapedCharacters(): Unit = {
+    val xmlContent = """<?xml version="1.0" encoding="UTF-8"?>
+<FMPXMLRESULT xmlns="http://www.filemaker.com/fmpxmlresult">
+  <METADATA>
+    <FIELD EMPTYOK="YES" MAXREPEAT="1" NAME="Nimi &amp; &quot;lisä&quot;" TYPE="TEXT"/>
+    <FIELD EMPTYOK="YES" MAXREPEAT="1" NAME="Kuvaus" TYPE="TEXT"/>
+  </METADATA>
+  <RESULTSET FOUND="1">
+    <ROW MODID="1" RECORDID="1">
+      <COL><DATA>Tom &amp; Jerry</DATA></COL>
+      <COL><DATA>a &lt; b &gt; c &amp;lt; &lt;b&gt;bold&lt;/b&gt;</DATA></COL>
+    </ROW>
+  </RESULTSET>
+</FMPXMLRESULT>"""
+
+    val chunks = scala.collection.mutable.ArrayBuffer[String]()
+    val result = xmlChunker.splitXmlStreamIntoChunksAndStore(
+      new ByteArrayInputStream(xmlContent.getBytes("UTF-8")),
+      (_, _, xml) => chunks += xml
+    )
+
+    assertTrue(result.isSuccess)
+    assertEquals(1, chunks.length)
+
+    // Pala on edelleen validia XML:ää ja arvot ovat samat kuin lähteessä
+    val converted = XmlToJsonConverter.convertXmlToJson(chunks.head)
+    assertTrue(converted.isSuccess, converted.failed.map(_.getMessage).getOrElse(""))
+    val row = converted.get.head
+    assertEquals("Tom & Jerry", row("Nimi & \"lisä\""))
+    assertEquals("a < b > c &lt; <b>bold</b>", row("Kuvaus"))
+  }
+
 }

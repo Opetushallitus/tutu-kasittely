@@ -25,9 +25,7 @@ object XmlToJsonConverter {
    * @return Success(JSON-objektienLista) jos muunnos onnistuu, Failure(exception) muuten
    */
   def convertXmlToJson(xmlContent: String): Try[Seq[Map[String, String]]] = Try {
-    val sanitizedContent = xmlContent.replace("&", "&amp;")
-
-    val xml = XML.loadString(sanitizedContent)
+    val xml = XML.loadString(xmlContent)
 
     // Extract field names from METADATA section
     val fieldNames = (xml \\ "FIELD").map(_.attribute("NAME").map(_.text).getOrElse("")).toSeq
