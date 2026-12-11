@@ -4,7 +4,7 @@ import fi.oph.tutu.backend.IntegrationTestBase
 import fi.oph.tutu.backend.domain.*
 import fi.oph.tutu.backend.repository.migration.VanhaTutuRepository
 import fi.oph.tutu.backend.service.UserService
-import fi.oph.tutu.backend.service.migration.MigrationService
+import fi.oph.tutu.backend.service.migration.{MigrationAlreadyRunningException, MigrationService}
 import fi.oph.tutu.backend.utils.{AuditLog, AuditOperation}
 import fi.vm.sade.auditlog.User as AuditUser
 import jakarta.servlet.http.HttpServletRequest
@@ -75,11 +75,11 @@ class VanhaTutuControllerTest extends IntegrationTestBase {
   }
 
   @Test
-  @DisplayName("Aloittaa migraation onnistuneesti")
+  @DisplayName("Käynnistää migraation taustalla ja palauttaa 202")
   @WithMockUser(username = "testuser", roles = Array("APP_TUTU_CRUD"))
   def testStartMigrationSuccess(): Unit = {
     Mockito
-      .`when`(migrationService.orchestrateMigration(eqTo("test-key")))
+      .`when`(migrationService.startMigrationInBackground(eqTo("test-key")))
       .thenReturn(Success(()))
 
     mockMvc
@@ -88,11 +88,11 @@ class VanhaTutuControllerTest extends IntegrationTestBase {
           .param("key", "test-key")
           .accept(MediaType.APPLICATION_JSON)
       )
-      .andExpect(status().isOk)
+      .andExpect(status().isAccepted)
       .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-      .andExpect(jsonPath("$.status").value("success"))
+      .andExpect(jsonPath("$.status").value("started"))
 
-    verify(migrationService).orchestrateMigration(eqTo("test-key"))
+    verify(migrationService).startMigrationInBackground(eqTo("test-key"))
     verify(auditLog).logChanges(
       any[AuditUser],
       eqTo(Map("key" -> "test-key")),
@@ -113,7 +113,7 @@ class VanhaTutuControllerTest extends IntegrationTestBase {
       )
       .andExpect(status().isUnauthorized)
 
-    verify(migrationService, times(0)).orchestrateMigration(any[String])
+    verify(migrationService, times(0)).startMigrationInBackground(any[String])
     verify(auditLog, times(0)).logChanges(any(), any(), any(), any())
   }
 
@@ -124,7 +124,7 @@ class VanhaTutuControllerTest extends IntegrationTestBase {
     val exception = new RuntimeException("Service error")
 
     Mockito
-      .`when`(migrationService.orchestrateMigration(eqTo("test-key")))
+      .`when`(migrationService.startMigrationInBackground(eqTo("test-key")))
       .thenReturn(Failure(exception))
 
     mockMvc
@@ -135,7 +135,45 @@ class VanhaTutuControllerTest extends IntegrationTestBase {
       )
       .andExpect(status().isInternalServerError)
 
-    verify(migrationService).orchestrateMigration(eqTo("test-key"))
+    verify(migrationService).startMigrationInBackground(eqTo("test-key"))
+    verify(auditLog, times(0)).logChanges(any(), any(), any(), any())
+  }
+
+  @Test
+  @DisplayName("Palauttaa 409 kun migraatio on jo käynnissä")
+  @WithMockUser(username = "testuser", roles = Array("APP_TUTU_CRUD"))
+  def testStartMigrationAlreadyRunning(): Unit = {
+    Mockito
+      .`when`(migrationService.startMigrationInBackground(eqTo("test-key")))
+      .thenReturn(Failure(new MigrationAlreadyRunningException("Migration is already running")))
+
+    mockMvc
+      .perform(
+        get("/tutu-backend/api/migration/start")
+          .param("key", "test-key")
+          .accept(MediaType.APPLICATION_JSON)
+      )
+      .andExpect(status().isConflict)
+
+    verify(auditLog, times(0)).logChanges(any(), any(), any(), any())
+  }
+
+  @Test
+  @DisplayName("Palauttaa 400 virheellisellä avaimella")
+  @WithMockUser(username = "testuser", roles = Array("APP_TUTU_CRUD"))
+  def testStartMigrationInvalidKey(): Unit = {
+    Mockito
+      .`when`(migrationService.startMigrationInBackground(eqTo("test-key")))
+      .thenReturn(Failure(new IllegalArgumentException("Migration key cannot be null or empty")))
+
+    mockMvc
+      .perform(
+        get("/tutu-backend/api/migration/start")
+          .param("key", "test-key")
+          .accept(MediaType.APPLICATION_JSON)
+      )
+      .andExpect(status().isBadRequest)
+
     verify(auditLog, times(0)).logChanges(any(), any(), any(), any())
   }
 

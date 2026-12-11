@@ -167,6 +167,71 @@ class VanhaTutuMigrationRepository extends BaseResultHandlers {
     }
   }
 
+  /**
+   * Yrittää ottaa migraatiolukon atomisesti. Onnistuu jos lukkoa ei ole tai sen heartbeat on vanhentunut
+   * (edellinen ajaja kaatui). Aikavertailu tehdään tietokannan kellolla, joten instanssien kellot eivät vaikuta.
+   *
+   * @param owner ajon yksilöivä tunniste
+   * @param staleAfterSeconds kuinka vanha heartbeat katsotaan vanhentuneeksi
+   * @return true jos lukko saatiin, false jos toinen ajo pitää sitä
+   */
+  def tryAcquireMigrationLock(owner: String, staleAfterSeconds: Int): Boolean = {
+    try {
+      val query = sqlu"""
+        INSERT INTO vanha_tutu_migration_lock (id, locked_by, heartbeat_at)
+        VALUES (1, $owner, now())
+        ON CONFLICT (id) DO UPDATE
+          SET locked_by = EXCLUDED.locked_by, heartbeat_at = now()
+          WHERE vanha_tutu_migration_lock.heartbeat_at < now() - (${staleAfterSeconds}::int * interval '1 second')
+      """
+
+      db.run(query, "vanha-tutu-migration-lock-acquire") > 0
+    } catch {
+      case e: Exception =>
+        LOG.error(s"Vanha tutu migraation lukon otto epäonnistui: ${e}")
+        throw new RuntimeException(s"Vanha tutu migraation lukon otto epäonnistui: ${e.getMessage}", e)
+    }
+  }
+
+  /**
+   * Päivittää lukon heartbeatin.
+   *
+   * @return false jos lukko ei ole enää tämän ajon hallussa
+   */
+  def refreshMigrationLock(owner: String): Boolean = {
+    try {
+      val query = sqlu"""
+        UPDATE vanha_tutu_migration_lock
+        SET heartbeat_at = now()
+        WHERE id = 1 AND locked_by = $owner
+      """
+
+      db.run(query, "vanha-tutu-migration-lock-refresh") > 0
+    } catch {
+      case e: Exception =>
+        LOG.error(s"Vanha tutu migraation lukon päivitys epäonnistui: ${e}")
+        throw new RuntimeException(s"Vanha tutu migraation lukon päivitys epäonnistui: ${e.getMessage}", e)
+    }
+  }
+
+  /**
+   * Vapauttaa lukon, jos se on edelleen tämän ajon hallussa.
+   */
+  def releaseMigrationLock(owner: String): Int = {
+    try {
+      val query = sqlu"""
+        DELETE FROM vanha_tutu_migration_lock
+        WHERE id = 1 AND locked_by = $owner
+      """
+
+      db.run(query, "vanha-tutu-migration-lock-release")
+    } catch {
+      case e: Exception =>
+        LOG.error(s"Vanha tutu migraation lukon vapautus epäonnistui: ${e}")
+        throw new RuntimeException(s"Vanha tutu migraation lukon vapautus epäonnistui: ${e.getMessage}", e)
+    }
+  }
+
   def updateTotalChunksForAllChunks(totalChunks: Int): Int = {
     try {
       val query = sqlu"""

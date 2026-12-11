@@ -55,7 +55,7 @@ private[utils] object StreamProcessor {
             }
 
           case XMLStreamConstants.CHARACTERS if inRow =>
-            rowBuffer.append(reader.getText)
+            rowBuffer.append(escapeText(reader.getText))
 
           case XMLStreamConstants.START_ELEMENT if inRow =>
             val name = reader.getLocalName
@@ -85,9 +85,15 @@ private[utils] object StreamProcessor {
 
   private def appendAttributes(reader: XMLStreamReader, buffer: StringBuilder): Unit = {
     for (i <- 0 until reader.getAttributeCount) {
-      buffer.append(s" ${reader.getAttributeLocalName(i)}=\"${reader.getAttributeValue(i)}\"")
+      buffer.append(s" ${reader.getAttributeLocalName(i)}=\"${escapeAttr(reader.getAttributeValue(i))}\"")
     }
   }
+
+  private def escapeText(s: String): String =
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+  private def escapeAttr(s: String): String =
+    escapeText(s).replace("\"", "&quot;")
 
   private def captureElement(reader: XMLStreamReader, elementName: String): String = {
     val buffer = new StringBuilder()
@@ -108,7 +114,7 @@ private[utils] object StreamProcessor {
           buffer.append(s"</${reader.getLocalName}>")
 
         case XMLStreamConstants.CHARACTERS =>
-          buffer.append(reader.getText)
+          buffer.append(escapeText(reader.getText))
 
         case _ => // Ignore other elements
       }

@@ -3,7 +3,7 @@ package fi.oph.tutu.backend.controller.migration
 import com.fasterxml.jackson.databind.ObjectMapper
 import fi.oph.tutu.backend.service.UserService
 import fi.oph.tutu.backend.service.migration.VanhaTutuService
-import fi.oph.tutu.backend.service.migration.MigrationService
+import fi.oph.tutu.backend.service.migration.{MigrationAlreadyRunningException, MigrationService}
 import fi.oph.tutu.backend.utils.{AuditLog, AuditOperation, ErrorMessageMapper}
 import fi.vm.sade.auditlog.Changes
 import io.swagger.v3.oas.annotations.Operation
@@ -33,16 +33,20 @@ class VanhaTutuController(
   /**
    * Käynnistää migraation S3-tiedostosta.
    *
-   * Hakee XML-tiedoston S3:sta annetulla avaimella ja käynnistää migraatioprosessin.
-   * Migraatio on idempotentti - sama tiedosto voidaan käsitellä useita kertoja turvallisesti.
+   * Hakee XML-tiedoston S3:sta annetulla avaimella ja käynnistää migraatioprosessin taustalla.
+   * Kutsu palaa heti kun migraatio on käynnistetty; ajon tulos näkyy vain lokeilla.
+   * Migraatio on idempotentti - sama tiedosto voidaan käsitellä useita kertoja turvallisesti,
+   * mutta vain yksi ajo voi olla käynnissä kerrallaan.
    *
    * Dev-ympäristöissä mock-dokumenttipalvelu palauttaa aina mock XML-tiedoston.
    */
   @GetMapping(path = Array("migration/start"), produces = Array(MediaType.APPLICATION_JSON_VALUE))
   @Operation(
-    summary = "Käynnistää migraation annetusta tiedostosta, key on tiedoston S3 tunniste",
+    summary = "Käynnistää migraation taustalla annetusta tiedostosta, key on tiedoston S3 tunniste",
     responses = Array(
-      new ApiResponse(responseCode = "200", description = "Migraatio onnistui"),
+      new ApiResponse(responseCode = "202", description = "Migraatio käynnistetty"),
+      new ApiResponse(responseCode = "400", description = "Virheellinen avain"),
+      new ApiResponse(responseCode = "409", description = "Migraatio on jo käynnissä"),
       new ApiResponse(responseCode = "500", description = "Palvelinvirhe")
     )
   )
@@ -51,7 +55,7 @@ class VanhaTutuController(
     request: jakarta.servlet.http.HttpServletRequest
   ): ResponseEntity[Any] = {
     val auditUser = auditLog.getUser(request)
-    migrationService.orchestrateMigration(key) match {
+    migrationService.startMigrationInBackground(key) match {
       case Success(_) =>
         auditLog.logChanges(
           auditUser,
@@ -59,10 +63,16 @@ class VanhaTutuController(
           AuditOperation.StartMigration,
           new Changes.Builder().added("key", key).build()
         )
-        val response = mapper.writeValueAsString(Map("status" -> "success"))
-        ResponseEntity.status(HttpStatus.OK).body(response)
+        val response = mapper.writeValueAsString(Map("status" -> "started"))
+        ResponseEntity.status(HttpStatus.ACCEPTED).body(response)
+      case Failure(exception: MigrationAlreadyRunningException) =>
+        LOG.warn("Migraatiota ei käynnistetty: ajo on jo käynnissä")
+        errorMessageMapper.mapErrorMessage(exception, HttpStatus.CONFLICT)
+      case Failure(exception: IllegalArgumentException) =>
+        LOG.warn(s"Migraatiota ei käynnistetty: ${exception.getMessage}")
+        errorMessageMapper.mapErrorMessage(exception, HttpStatus.BAD_REQUEST)
       case Failure(exception) =>
-        LOG.error("Migraatio epäonnistui", exception)
+        LOG.error("Migraation käynnistys epäonnistui", exception)
         errorMessageMapper.mapErrorMessage(exception)
     }
   }
