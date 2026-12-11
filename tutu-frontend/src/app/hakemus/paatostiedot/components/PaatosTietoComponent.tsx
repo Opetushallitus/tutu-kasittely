@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { KelpoisuusList } from '@/src/app/hakemus/paatostiedot/components/kelpoisuus/KelpoisuusList';
 import { MyonteinenTaiKielteinenPaatosComponent } from '@/src/app/hakemus/paatostiedot/components/MyonteinenTaiKielteinenPaatosComponent';
 import { SovellettuLakiComponent } from '@/src/app/hakemus/paatostiedot/components/SovellettuLakiComponent';
+import { TasoPaatoksenPerusteetComponent } from '@/src/app/hakemus/paatostiedot/components/TasoPaatoksenPerusteetComponent';
 import { RinnastettavatTutkinnotTaiOpinnotList } from '@/src/app/hakemus/paatostiedot/components/tutkintotaiopinto/RinnastettavatTutkinnotTaiOpinnotList';
 import {
   kielteisenPaatoksenTutkinnonTasoOptions,
@@ -58,6 +59,8 @@ export const PaatosTietoComponent = ({
       myonteinenPaatos: undefined,
       kielteisenPaatoksenPerustelut: emptyKielteisenPaatoksenPerustelut(),
       tutkintoTaso: null,
+      perusteTutkinnonSijoittuminen: false,
+      perusteOpintojenLaajuusJaVaativuus: false,
     };
 
     switch (paatosTyyppi) {
@@ -160,6 +163,8 @@ export const PaatosTietoComponent = ({
                       ...paatos,
                       // Myönteisellä ja kielteisellä on eri optionsit
                       tutkintoTaso: null,
+                      perusteTutkinnonSijoittuminen: false,
+                      perusteOpintojenLaajuusJaVaativuus: false,
                     })
                   }
                   updateKielteisenPaatoksenPerustelut={(perustelut) =>
@@ -188,6 +193,13 @@ export const PaatosTietoComponent = ({
                       })
                     }
                     data-testid={'paatos-tutkintotaso-dropdown'}
+                  />
+                )}
+                {currentPaatosTieto.myonteinenPaatos != null && (
+                  <TasoPaatoksenPerusteetComponent
+                    t={t}
+                    paatosTieto={currentPaatosTieto}
+                    updatePaatosTietoAction={updatePaatosTietoAction}
                   />
                 )}
               </>

@@ -44,6 +44,8 @@ object HakemusModifyOperationResolver {
       currentPaatosTieto.myonteinenPaatos != toBePaatosTieto.myonteinenPaatos ||
       currentPaatosTieto.kielteisenPaatoksenPerustelut != toBePaatosTieto.kielteisenPaatoksenPerustelut ||
       currentPaatosTieto.tutkintoTaso != toBePaatosTieto.tutkintoTaso ||
+      currentPaatosTieto.perusteTutkinnonSijoittuminen != toBePaatosTieto.perusteTutkinnonSijoittuminen ||
+      currentPaatosTieto.perusteOpintojenLaajuusJaVaativuus != toBePaatosTieto.perusteOpintojenLaajuusJaVaativuus ||
       currentPaatosTieto.rinnastettavatTutkinnotTaiOpinnot != toBePaatosTieto.rinnastettavatTutkinnotTaiOpinnot ||
       currentPaatosTieto.kelpoisuudet != toBePaatosTieto.kelpoisuudet ||
       currentPaatosTieto.esittelijanHuomioitaToimenpiteista != toBePaatosTieto.esittelijanHuomioitaToimenpiteista)

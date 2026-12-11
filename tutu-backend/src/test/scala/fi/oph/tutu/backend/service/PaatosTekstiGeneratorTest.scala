@@ -23,27 +23,36 @@ val paatostekstiTranslations = Map[String, String](
 
   "paatosteksti.maksunOikaisu.paatosMaksu" -> "<p>Päätösmaksu 395 euroa</p>",
 
-  "paatosteksti.tasoPaatosLaki" -> "<strong>Lainkohdat, joihin päätös perustuu</strong><p>Laki ulkomailla suoritettujen korkeakouluopintojen tuottamasta virkakelpoisuudesta (1385/2015), 2, 3 ja 6 §</p>",
+  "paatosteksti.tasoPaatosLaki" -> "<p>Lainkohdat, joihin päätös perustuu:</p><p>- Laki ulkomailla suoritettujen opintojen tuottamasta kelpoisuudesta eräisiin virkoihin ja tehtäviin (1101/2026), 1–4 ja 10–11 §</p>",
 
-  "paatosteksti.tasoPaatosPerusteluBody" -> "<p>Opetushallitus on arvioinut hakijan tutkinnon{tutkintoNimi} vastaavan tasoltaan Suomessa suoritettavaa {koulu} korkeakoulututkintoa. Arvio perustuu siihen, että tutkintoon johtanut korkeakouluopintojen kokonaisuus vastaa laajuudeltaan, vaativuudeltaan ja suuntautumiseltaan {koulu}n korkeakoulututkintoon johtavaa korkeakouluopintojen kokonaisuutta.</p>",
+  "paatosteksti.tasoPaatosPerusteluBody" -> "<p>Opetushallitus on arvioinut, että hakijan suorittama korkeakoulututkinto{tutkintoNimi} vastaa tasoltaan {koulu}.</p>",
 
-  "paatosteksti.tasoPaatos.myonteinen" -> "<p>Hakijalla on kelpoisuus virkaan tai tehtävään, jonka kelpoisuusvaatimus on {koulu} korkeakoulututkinto.</p>",
+  "paatosteksti.tasoPaatosPerusteet.yksi"   -> "<p>Peruste on seuraava:</p>",
+  "paatosteksti.tasoPaatosPerusteet.useita" -> "<p>Perusteet ovat seuraavat:</p>",
+  "paatosteksti.tasoPaatosPeruste.tutkinnonSijoittuminen" -> "tutkinnon sijoittuminen suoritusmaan korkeakoulututkintojen järjestelmään.",
+  "paatosteksti.tasoPaatosPeruste.opintojenLaajuusJaVaativuus" -> "tutkintoon johtaneiden korkeakouluopintojen laajuus ja vaativuus.",
 
-  "paatosteksti.tasoPaatosHeader" -> "<strong>Päätös kelpoisuudesta korkeakoulututkintoa edellyttävään tehtävään</strong>",
+  "paatosteksti.tasoPaatos.myonteinen" -> "<p>Hakijalla on kelpoisuus virkaan tai tehtävään, jonka kelpoisuusvaatimuksena on {koulu} korkeakoulututkinto.</p>",
 
-  "paatosteksti.tutkintoTaso.ylempi.perusmuoto"          -> "ylempi",
-  "paatosteksti.tutkintoTaso.ylempi.partitiivi"          -> "ylempää",
-  "paatosteksti.tutkintoTaso.alempi.perusmuoto"          -> "alempi",
-  "paatosteksti.tutkintoTaso.alempi.partitiivi"          -> "alempaa",
+  "paatosteksti.kelpoisuusYlaotsikko" -> "<strong>Ulkomailla suoritettujen opintojen tuottama kelpoisuus</strong>",
+
+  "paatosteksti.otsikko.tasoPaatos"    -> "Päätös kelpoisuudesta korkeakoulututkintoa edellyttävään tehtävään",
+  "paatosteksti.otsikko.perustelu"     -> "Perustelu",
+  "paatosteksti.otsikko.lainkohdat"    -> "Lainkohdat",
+  "paatosteksti.otsikko.muutoksenhaku" -> "Muutoksenhaku",
+
+  "paatosteksti.tutkintoTaso.ylempi.perusmuoto" -> "ylempi",
+  "paatosteksti.tutkintoTaso.ylempi.partitiivi" -> "ylempää korkeakoulututkintoa tai ylempää ammattikorkeakoulututkintoa",
+  "paatosteksti.tutkintoTaso.alempi.perusmuoto" -> "alempi",
+  "paatosteksti.tutkintoTaso.alempi.partitiivi" -> "alempaa korkeakoulututkintoa tai ammattikorkeakoulututkintoa",
   "paatosteksti.tutkintoTaso.alempiTaiYlempi.perusmuoto" -> "alempi tai ylempi",
   "paatosteksti.tutkintoTaso.alempiTaiYlempi.partitiivi" -> "alempaa tai ylempää",
 
   "paatosteksti.valitusoikeus" -> "<strong>Valitusoikeus</strong><p>Tähän päätökseen saa hakea muutosta valittamalla {hallintoOikeus}. Liitteenä olevasta valitusosoituksesta ilmenee valituksen määräaika ja se, miten muutosta haettaessa on meneteltävä.</p>",
 
-  "paatosteksti.todistuksenPaivamaara"     -> "Todistuksen päivämäärä: {paivamaara}",
-  "paatosteksti.hakija"                    -> "Hakija:",
-  "paatosteksti.tasoPaatosPerusteluHeader" -> "<strong>Perustelu</strong>",
-  "paatosteksti.muuTutkinto"               -> "Muu tutkinto",
+  "paatosteksti.todistuksenPaivamaara" -> "Todistuksen päivämäärä: {paivamaara}",
+  "paatosteksti.hakija"                -> "Hakija:",
+  "paatosteksti.muuTutkinto"           -> "Muu tutkinto",
 
   "paatosteksti.tasoPaatos.kielteinen" -> "<p>Hakijan suorittamaa tutkintoa ei rinnasteta Suomessa suoritettavaan korkeakoulututkintoon.</p>",
 
@@ -194,7 +203,9 @@ class PaatosTekstiGeneratorTest extends UnitTestBase {
           lisaaTutkintoPaatostekstiin = false,
           myonteinenPaatos = Some(true),
           kielteisenPaatoksenPerustelut = KielteisenPaatoksenPerustelut(),
-          tutkintoTaso = Some(TutkintoTaso.YlempiKorkeakoulu)
+          tutkintoTaso = Some(TutkintoTaso.YlempiKorkeakoulu),
+          perusteTutkinnonSijoittuminen = true,
+          perusteOpintojenLaajuusJaVaativuus = true
         ),
         PaatosTieto(
           paatosTyyppi = Some(PaatosTyyppi.Taso),
@@ -202,7 +213,8 @@ class PaatosTekstiGeneratorTest extends UnitTestBase {
           lisaaTutkintoPaatostekstiin = true,
           myonteinenPaatos = Some(true),
           kielteisenPaatoksenPerustelut = KielteisenPaatoksenPerustelut(),
-          tutkintoTaso = Some(TutkintoTaso.AlempiKorkeakoulu)
+          tutkintoTaso = Some(TutkintoTaso.AlempiKorkeakoulu),
+          perusteTutkinnonSijoittuminen = true
         )
       )
     )

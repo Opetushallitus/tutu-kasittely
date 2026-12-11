@@ -48,6 +48,8 @@ class PaatosRepository extends BaseResultHandlers {
       kielteisenPaatoksenPerustelut = Option(Serialization.read[KielteisenPaatoksenPerustelut](r.nextString()))
         .getOrElse(KielteisenPaatoksenPerustelut()),
       tutkintoTaso = TutkintoTaso.optionFromString(r.nextString()),
+      perusteTutkinnonSijoittuminen = r.nextBooleanOption().getOrElse(false),
+      perusteOpintojenLaajuusJaVaativuus = r.nextBooleanOption().getOrElse(false),
       esittelijanHuomioitaToimenpiteista = r.nextStringOption(),
       luotu = Some(r.nextTimestamp().toLocalDateTime),
       luoja = Some(r.nextString()),
@@ -293,7 +295,8 @@ class PaatosRepository extends BaseResultHandlers {
       s"""
         RETURNING id, paatos_id, paatostyyppi, sovellettulaki, tutkinto_id, lisaa_tutkinto_paatostekstiin,
           myonteinen_paatos, kielteisen_paatoksen_perustelut,
-          tutkintotaso, esittelijan_huomioita_toimenpiteista, luotu, luoja, null
+          tutkintotaso, peruste_tutkinnon_sijoittuminen, peruste_opintojen_laajuus_ja_vaativuus,
+          esittelijan_huomioita_toimenpiteista, luotu, luoja, null
       """
     } else {
       ""
@@ -309,6 +312,8 @@ class PaatosRepository extends BaseResultHandlers {
               myonteinen_paatos,
               kielteisen_paatoksen_perustelut,
               tutkintotaso,
+              peruste_tutkinnon_sijoittuminen,
+              peruste_opintojen_laajuus_ja_vaativuus,
               esittelijan_huomioita_toimenpiteista,
               luoja
             )
@@ -321,6 +326,8 @@ class PaatosRepository extends BaseResultHandlers {
               ${paatosTieto.myonteinenPaatos}::boolean,
               ${Serialization.write(paatosTieto.kielteisenPaatoksenPerustelut)}::jsonb,
               ${paatosTieto.tutkintoTaso.map(_.toString).orNull}::tutkintotaso,
+              ${paatosTieto.perusteTutkinnonSijoittuminen}::boolean,
+              ${paatosTieto.perusteOpintojenLaajuusJaVaativuus}::boolean,
               ${paatosTieto.esittelijanHuomioitaToimenpiteista.orNull}::text,
               $luoja)
               #$resultClause"""
@@ -358,6 +365,8 @@ class PaatosRepository extends BaseResultHandlers {
         paatosTieto.kielteisenPaatoksenPerustelut
       )}::jsonb,
           tutkintotaso = ${paatosTieto.tutkintoTaso.map(_.toString).orNull}::tutkintotaso,
+          peruste_tutkinnon_sijoittuminen = ${paatosTieto.perusteTutkinnonSijoittuminen}::boolean,
+          peruste_opintojen_laajuus_ja_vaativuus = ${paatosTieto.perusteOpintojenLaajuusJaVaativuus}::boolean,
           esittelijan_huomioita_toimenpiteista = ${paatosTieto.esittelijanHuomioitaToimenpiteista.orNull}::text,
           muokkaaja = $muokkaaja
         WHERE id = ${paatosTieto.id.get.toString}::uuid
@@ -369,7 +378,8 @@ class PaatosRepository extends BaseResultHandlers {
         sql"""
           SELECT id, paatos_id, paatostyyppi, sovellettulaki, tutkinto_id, lisaa_tutkinto_paatostekstiin,
             myonteinen_paatos, kielteisen_paatoksen_perustelut,
-            tutkintotaso, esittelijan_huomioita_toimenpiteista, luotu, luoja, muokkaaja
+            tutkintotaso, peruste_tutkinnon_sijoittuminen, peruste_opintojen_laajuus_ja_vaativuus,
+            esittelijan_huomioita_toimenpiteista, luotu, luoja, muokkaaja
           FROM paatostieto
           WHERE paatos_id = ${paatosId.toString}::uuid
           ORDER BY luotu

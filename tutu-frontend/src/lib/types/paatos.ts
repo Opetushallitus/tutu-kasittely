@@ -48,6 +48,8 @@ export type PaatosTieto = {
   tutkintoId?: string;
   lisaaTutkintoPaatostekstiin?: boolean;
   tutkintoTaso?: TutkintoTaso | null;
+  perusteTutkinnonSijoittuminen?: boolean;
+  perusteOpintojenLaajuusJaVaativuus?: boolean;
   rinnastettavatTutkinnotTaiOpinnot: TutkintoTaiOpinto[];
   kelpoisuudet: Kelpoisuus[];
   esittelijanHuomioitaToimenpiteista?: string;

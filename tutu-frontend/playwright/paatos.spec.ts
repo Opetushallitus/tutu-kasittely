@@ -393,6 +393,60 @@ test('Myönteinen päätös tulee näkyviin oikeilla arvoilla, näyttää tutkin
       ],
     },
   );
+
+  const sijoittuminenCheckbox = page.getByTestId(
+    'paatos-peruste-tutkinnon-sijoittuminen-checkbox',
+  );
+  const laajuusJaVaativuusCheckbox = page
+    .getByTestId('paatos-peruste-opintojen-laajuus-ja-vaativuus-checkbox')
+    .locator('input');
+  await expect(laajuusJaVaativuusCheckbox).toBeDisabled();
+
+  await expectRequestData(page, '/paatos/', sijoittuminenCheckbox.click(), {
+    paatosTiedot: [
+      {
+        paatosTyyppi: 'Taso',
+        perusteTutkinnonSijoittuminen: true,
+        perusteOpintojenLaajuusJaVaativuus: false,
+      },
+    ],
+  });
+  await expect(laajuusJaVaativuusCheckbox).toBeEnabled();
+
+  await expectRequestData(
+    page,
+    '/paatos/',
+    laajuusJaVaativuusCheckbox.click(),
+    {
+      paatosTiedot: [
+        {
+          paatosTyyppi: 'Taso',
+          perusteTutkinnonSijoittuminen: true,
+          perusteOpintojenLaajuusJaVaativuus: true,
+        },
+      ],
+    },
+  );
+
+  await expectRequestData(
+    page,
+    '/paatos/',
+    myonteinenPaatosRadioGroup
+      .locator('input[type="radio"][value="false"]')
+      .click(),
+    {
+      paatosTiedot: [
+        {
+          paatosTyyppi: 'Taso',
+          myonteinenPaatos: false,
+          perusteTutkinnonSijoittuminen: false,
+          perusteOpintojenLaajuusJaVaativuus: false,
+        },
+      ],
+    },
+  );
+  await expect(sijoittuminenCheckbox.locator('input')).not.toBeChecked();
+  await expect(laajuusJaVaativuusCheckbox).not.toBeChecked();
 });
 
 test('Kielteisen päätöksen perustelut ja tutkinnon taso tulevat näkyviin oikeilla arvoilla ja päivitys lähettää kutsun backendille', async ({
@@ -487,6 +541,27 @@ test('Kielteisen päätöksen perustelut ja tutkinnon taso tulevat näkyviin oik
             eiVastaaSuomessaSuoritettavaaTutkintoa: true,
           },
           tutkintoTaso: 'AlempiTaiYlempiKorkeakoulu',
+        },
+      ],
+    },
+  );
+
+  await expect(
+    page
+      .getByTestId('paatos-peruste-opintojen-laajuus-ja-vaativuus-checkbox')
+      .locator('input'),
+  ).toBeDisabled();
+
+  await expectRequestData(
+    page,
+    '/paatos/',
+    page.getByTestId('paatos-peruste-tutkinnon-sijoittuminen-checkbox').click(),
+    {
+      paatosTiedot: [
+        {
+          paatosTyyppi: 'Taso',
+          myonteinenPaatos: false,
+          perusteTutkinnonSijoittuminen: true,
         },
       ],
     },
