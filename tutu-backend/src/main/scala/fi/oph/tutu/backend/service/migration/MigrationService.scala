@@ -200,10 +200,7 @@ class MigrationService(
   }
 
   private def cleanupExistingData(): Unit = {
-    ErrorHandling.withErrorHandling("Olemassa olevien rivien poisto", LOG) {
-      val deletedCount = vanhaTutuRepository.deleteAll
-      LOG.info(s"Poistettu $deletedCount riviä vanha_tutu taulusta")
-
+    ErrorHandling.withErrorHandling("Olemassa olevien chunk rivien poisto", LOG) {
       val deletedChunks = vanhaTutuMigrationRepository.deleteAllChunks()
       LOG.info(s"Poistettu $deletedChunks chunkkia vanha_tutu_migration taulusta")
     }
