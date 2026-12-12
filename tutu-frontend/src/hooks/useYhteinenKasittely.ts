@@ -10,7 +10,12 @@ import {
 } from '../lib/types/yhteisenKasittelynViesti';
 
 import { SortOrder } from '@/src/app/components/types';
-import { doApiFetch, doApiPatch, doApiPost } from '@/src/lib/tutu-backend/api';
+import {
+  doApiDelete,
+  doApiFetch,
+  doApiPatch,
+  doApiPost,
+} from '@/src/lib/tutu-backend/api';
 
 const getYhteinenKasittely = async (
   hakemusOid: string,
@@ -56,6 +61,13 @@ const patchYhteinenKasittelyLuettu = async (
     {},
   );
 };
+const deleteYhteinenKasittely = async (
+  hakemusOid: string,
+  viestiId: string,
+) => {
+  const url = `hakemus/${hakemusOid}/yhteinenkasittely/${viestiId}`;
+  return await doApiDelete(url, undefined);
+};
 
 export const useYhteinenKasittely = (
   hakemusOid: string,
@@ -96,6 +108,14 @@ export const useYhteinenKasittely = (
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (viestiId: string) =>
+      deleteYhteinenKasittely(hakemusOid, viestiId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey });
+    },
+  });
+
   return {
     ...query,
     kasittelyt: query.data,
@@ -105,5 +125,9 @@ export const useYhteinenKasittely = (
     viestiLuettu: (viestiId: string) => messagesReadMutation.mutate(viestiId),
     updateError: createMutation.error ?? answerMutation.error,
     answerIsPending: answerMutation.isPending,
+    poistaViesti: (viestiId: string) => deleteMutation.mutate(viestiId),
+    deleteError: deleteMutation.error,
+    deleteSuccess: deleteMutation.isSuccess,
+    deletePending: deleteMutation.isPending,
   };
 };
