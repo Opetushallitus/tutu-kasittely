@@ -7,6 +7,7 @@ import {
 } from '@/src/components/ConfirmationModal';
 import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
 import { registerAuthRedirectConfirmHandler } from '@/src/lib/navigation/authRedirect';
+import { setPendingNavigationPathname } from '@/src/lib/navigation/pendingNavigation';
 
 export type UnsavedChangesGuardProps = {
   enabled: boolean;
@@ -65,6 +66,13 @@ export function UnsavedChangesGuard({
     ({ currentLocation, nextLocation }) =>
       enabled && currentLocation.pathname !== nextLocation.pathname,
   );
+
+  const pendingPathname =
+    blocker.state === 'blocked' ? blocker.location.pathname : null;
+  useEffect(() => {
+    setPendingNavigationPathname(pendingPathname);
+    return () => setPendingNavigationPathname(null);
+  }, [pendingPathname]);
 
   return (
     <ConfirmationModal
