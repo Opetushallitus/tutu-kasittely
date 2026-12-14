@@ -394,6 +394,8 @@ export const emptyPaatosTieto = (paatosId: string): PaatosTieto => ({
   paatosId: paatosId,
   paatosTyyppi: undefined,
   lisaaTutkintoPaatostekstiin: false,
+  perusteTutkinnonSijoittuminen: false,
+  perusteOpintojenLaajuusJaVaativuus: false,
   kielteisenPaatoksenPerustelut: emptyKielteisenPaatoksenPerustelut(),
   rinnastettavatTutkinnotTaiOpinnot: [],
   kelpoisuudet: [],

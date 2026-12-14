@@ -51,21 +51,29 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
       + s"""</p>$hakijanTiedotBlock$tutkintoBlocks"""
   }
 
-  private def getTasoPaatosHeader(lang: Kieli, count: Number): String = lang match {
-    case Kieli.fi => s"""<strong>${if (count == 1) s"Tutkinnon" else s"Tutkintojen"} rinnastaminen</strong>"""
-    case _        => s"""<strong>Jämställande av examen</strong>"""
+  private def getKelpoisuusYlaotsikko(lang: Kieli): String =
+    translationService.getTranslation(lang, "paatosteksti.kelpoisuusYlaotsikko")
+
+  private def getNumeroituOtsikko(lang: Kieli, key: String, numerot: Iterator[Int]): String =
+    s"<p><strong>${numerot.next()}. ${translationService.getTranslation(lang, key)}</strong></p>"
+
+  private def getKorkeakouluTasoKey(tutkintoTaso: TutkintoTaso): String = tutkintoTaso match {
+    case TutkintoTaso.YlempiKorkeakoulu          => "ylempi"
+    case TutkintoTaso.AlempiKorkeakoulu          => "alempi"
+    case TutkintoTaso.AlempiTaiYlempiKorkeakoulu => "alempiTaiYlempi"
   }
 
-  private def getKorkeakouluTasoText(lang: Kieli, tutkintoTaso: TutkintoTaso): String = {
-    (lang, tutkintoTaso) match {
-      case (Kieli.fi, TutkintoTaso.YlempiKorkeakoulu)          => "ylempää"
-      case (_, TutkintoTaso.YlempiKorkeakoulu)                 => "högre"
-      case (Kieli.fi, TutkintoTaso.AlempiTaiYlempiKorkeakoulu) => "alempaa tai ylempää"
-      case (_, TutkintoTaso.AlempiTaiYlempiKorkeakoulu)        => "lägre eller högre"
-      case (Kieli.fi, TutkintoTaso.AlempiKorkeakoulu)          => "alempaa"
-      case (_, TutkintoTaso.AlempiKorkeakoulu)                 => "lägre"
-    }
-  }
+  private def getKorkeakouluTasoTextPerusmuoto(lang: Kieli, tutkintoTaso: TutkintoTaso): String =
+    translationService.getTranslation(
+      lang,
+      s"paatosteksti.tutkintoTaso.${getKorkeakouluTasoKey(tutkintoTaso)}.perusmuoto"
+    )
+
+  private def getKorkeakouluTasoTextPartitiivi(lang: Kieli, tutkintoTaso: TutkintoTaso): String =
+    translationService.getTranslation(
+      lang,
+      s"paatosteksti.tutkintoTaso.${getKorkeakouluTasoKey(tutkintoTaso)}.partitiivi"
+    )
 
   private def getTasoPaatosTutkintoText(
     lang: Kieli,
@@ -73,7 +81,7 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
     tutkintoNimi: Option[String]
   ): String = {
     val tutkinto = tutkintoNimi.map(n => s" ($n)").getOrElse("")
-    val koulu    = getKorkeakouluTasoText(lang, tutkintoTaso)
+    val koulu    = getKorkeakouluTasoTextPerusmuoto(lang, tutkintoTaso)
     translationService.getTranslation(
       lang,
       "paatosteksti.tasoPaatos.myonteinen",
@@ -87,7 +95,7 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
     tutkintoNimi: Option[String]
   ): String = {
     val tutkinto = tutkintoNimi.map(n => s" ($n)").getOrElse("")
-    val koulu    = getKorkeakouluTasoText(lang, tutkintoTaso)
+    val koulu    = getKorkeakouluTasoTextPartitiivi(lang, tutkintoTaso)
     translationService.getTranslation(
       lang,
       "paatosteksti.tasoPaatosPerusteluBody",
@@ -95,8 +103,21 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
     )
   }
 
-  private def getTasoPaatosPerusteluHeader(lang: Kieli): String = {
-    translationService.getTranslation(lang, "paatosteksti.tasoPaatosPerusteluHeader")
+  private def getTasoPaatosPerusteetText(lang: Kieli, paatosTieto: PaatosTieto): String = {
+    val perusteet = Seq(
+      paatosTieto.perusteTutkinnonSijoittuminen -> "paatosteksti.tasoPaatosPeruste.tutkinnonSijoittuminen",
+      // Toinen peruste on valittavissa vain, jos ensimmäinen on valittu
+      (paatosTieto.perusteTutkinnonSijoittuminen && paatosTieto.perusteOpintojenLaajuusJaVaativuus)
+        -> "paatosteksti.tasoPaatosPeruste.opintojenLaajuusJaVaativuus"
+    ).collect { case (true, key) => translationService.getTranslation(lang, key) }
+
+    if (perusteet.isEmpty) ""
+    else {
+      val otsikkoKey =
+        if (perusteet.size == 1) "paatosteksti.tasoPaatosPerusteet.yksi" else "paatosteksti.tasoPaatosPerusteet.useita"
+      translationService.getTranslation(lang, otsikkoKey)
+        + perusteet.map(peruste => s"<li>$peruste</li>").mkString("<ul>", "", "</ul>")
+    }
   }
 
   private def getTasoPaatosLakiText(lang: Kieli): String = {
@@ -146,7 +167,8 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
     hakemus: Hakemus,
     tutkinnot: Seq[Tutkinto],
     paatos: Paatos,
-    lang: Kieli
+    lang: Kieli,
+    numerot: Iterator[Int]
   ): String = {
     val tasoPaatosTiedot = paatos.paatosTiedot.filter(_.paatosTyyppi.get == PaatosTyyppi.Taso)
 
@@ -185,14 +207,19 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
           }
         } else
           pt.tutkintoTaso
-            .map(taso => getTasoPaatosPerusteluBodyText(lang, taso, getTutkintoNimi(lang, tutkinnot, pt)))
+            .map(taso =>
+              getTasoPaatosPerusteluBodyText(lang, taso, getTutkintoNimi(lang, tutkinnot, pt))
+                + getTasoPaatosPerusteetText(lang, pt)
+            )
       }
       .mkString("")
 
-    getTasoPaatosHeader(lang, tasoPaatosTiedot.size)
+    getKelpoisuusYlaotsikko(lang)
+      ++ getNumeroituOtsikko(lang, "paatosteksti.otsikko.tasoPaatos", numerot)
       ++ tutkintoTexts
-      ++ getTasoPaatosPerusteluHeader(lang)
+      ++ getNumeroituOtsikko(lang, "paatosteksti.otsikko.perustelu", numerot)
       ++ perusteluBodies
+      ++ getNumeroituOtsikko(lang, "paatosteksti.otsikko.lainkohdat", numerot)
       ++ getTasoPaatosLakiText(lang)
   }
 
@@ -329,8 +356,11 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
       case Some(Ratkaisutyyppi.Paatos) =>
         getCommonPaatosHeader(hakemus, tutkinnot, paatos, paatosKieli, maakoodiService)
           ++ (containsTasoPaatos match {
-            case true => generateTasoPaatosTeksti(hakemus, tutkinnot, paatos, paatosKieli)
-            case _    => getTODOText(paatosKieli)
+            case true =>
+              val numerot = Iterator.from(1)
+              generateTasoPaatosTeksti(hakemus, tutkinnot, paatos, paatosKieli, numerot)
+                ++ getNumeroituOtsikko(paatosKieli, "paatosteksti.otsikko.muutoksenhaku", numerot)
+            case _ => getTODOText(paatosKieli)
           })
           ++ getCommonPaatosValitusoikeusText(paatosKieli, hallintoOikeudenNimi.get)
           ++ getCommonMaksunOikaisuText(paatosKieli)

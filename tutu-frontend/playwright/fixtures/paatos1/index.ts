@@ -36,6 +36,8 @@ export const getPaatosWithPaatosTiedot = (): Paatos => {
         lisaaTutkintoPaatostekstiin: true,
         myonteinenPaatos: true,
         tutkintoTaso: 'AlempiKorkeakoulu',
+        perusteTutkinnonSijoittuminen: false,
+        perusteOpintojenLaajuusJaVaativuus: false,
         kielteisenPaatoksenPerustelut: emptyKielteisenPaatoksenPerustelut(),
         rinnastettavatTutkinnotTaiOpinnot: [],
         kelpoisuudet: [],

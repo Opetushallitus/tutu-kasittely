@@ -41,6 +41,8 @@ case class PaatosTieto(
   myonteinenPaatos: Option[Boolean] = None,
   kielteisenPaatoksenPerustelut: KielteisenPaatoksenPerustelut = KielteisenPaatoksenPerustelut(),
   tutkintoTaso: Option[TutkintoTaso] = None,
+  perusteTutkinnonSijoittuminen: Boolean = false,
+  perusteOpintojenLaajuusJaVaativuus: Boolean = false,
   rinnastettavatTutkinnotTaiOpinnot: Seq[TutkintoTaiOpinto] = Seq(),
   kelpoisuudet: Seq[Kelpoisuus] = Seq(),
   esittelijanHuomioitaToimenpiteista: Option[String] = None,
