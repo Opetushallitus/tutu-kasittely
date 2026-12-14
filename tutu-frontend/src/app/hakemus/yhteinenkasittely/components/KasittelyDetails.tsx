@@ -184,17 +184,14 @@ const VastausInput: React.FC<VastausInputProps> = ({
             {t('hakemus.yhteinenkasittely.tyoparinVastaus')}
           </OphTypography>
           <Box sx={{ display: 'flex', flexDirection: 'row' }}>
-            <OphTypography
-              variant="body1"
-              sx={{ color: ophColors.grey700, paddingRight: '5px' }}
-            >
+            <OphTypography variant="body1" sx={{ color: ophColors.grey700 }}>
               {name}
+              <Middot />
             </OphTypography>
-            <AccessTimeFilledIcon sx={{ color: ophColors.yellow1 }} />
-            <OphTypography
-              variant="body1"
-              sx={{ color: ophColors.grey700, paddingLeft: '5px' }}
-            >
+            <AccessTimeFilledIcon
+              sx={{ color: ophColors.yellow1, paddingRight: '5px' }}
+            />
+            <OphTypography variant="body1" sx={{ color: ophColors.grey700 }}>
               {t('yhteinenKasittely.vastaamatta')}
             </OphTypography>
           </Box>
@@ -249,13 +246,18 @@ const ViestiBox: React.FC<ViestiProps> = ({ viesti, openEditModal }) => {
   const { t } = useTranslations();
 
   const nameIcon = viesti.lahetetty ? undefined : (
-    <AccessTimeFilledIcon sx={{ color: ophColors.yellow1 }} />
+    <AccessTimeFilledIcon
+      sx={{ color: ophColors.yellow1, paddingRight: '5px' }}
+    />
   );
-  const timeLabel = viesti.lahetetty
+
+  const lahettajaLabel = `${viesti.lahettaja}`;
+  const savedLabel = viesti.lahetetty
     ? ''
     : t(`hakemus.yhteinenkasittely.details.keskenLabel`);
-  const nameDate =
-    `${viesti.lahettaja} ${timeLabel} ${formatHelsinki(viesti.luotu || '', 'd.M.yyyy HH:mm')}`.trim();
+  const timeLabel =
+    `${savedLabel} ${formatHelsinki(viesti.luotu || '', 'd.M.yyyy HH:mm')}`.trim();
+
   const viestiMargin =
     viesti.tyyppi === YkViestiTyyppi.kysymys ||
     viesti.tyyppi === YkViestiTyyppi.jatkokysymys
@@ -268,6 +270,7 @@ const ViestiBox: React.FC<ViestiProps> = ({ viesti, openEditModal }) => {
     </OphTypography>
   ) : (
     <Link
+      data-testid={`viesti-${viesti.id}__open-modal-link`}
       sx={{
         display: 'flex',
         alignContent: 'center',
@@ -286,6 +289,7 @@ const ViestiBox: React.FC<ViestiProps> = ({ viesti, openEditModal }) => {
   return (
     <React.Fragment key={viesti.id}>
       <Box
+        data-testid={`viesti-${viesti.id}`}
         sx={{
           border: DEFAULT_BOX_BORDER,
           borderRadius: '4px',
@@ -317,8 +321,10 @@ const ViestiBox: React.FC<ViestiProps> = ({ viesti, openEditModal }) => {
               textWrap: 'nowrap',
             }}
           >
+            {lahettajaLabel}
+            <Middot />
             {nameIcon}
-            {nameDate}
+            {timeLabel}
           </OphTypography>
         </Box>
         {viesti.viesti}
@@ -326,3 +332,5 @@ const ViestiBox: React.FC<ViestiProps> = ({ viesti, openEditModal }) => {
     </React.Fragment>
   );
 };
+
+const Middot = () => <span style={{ padding: '0 5px' }}>&middot;</span>;
