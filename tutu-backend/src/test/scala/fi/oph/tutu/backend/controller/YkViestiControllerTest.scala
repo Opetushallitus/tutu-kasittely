@@ -323,6 +323,35 @@ class YkViestiControllerTest extends IntegrationTestBase {
 
   @Test
   @WithMockUser(value = "lahettaja-oid", authorities = Array(SecurityConstants.SECURITY_ROOLI_CRUD_FULL))
+  @Order(7)
+  def haeHakemuksenYkViestitJarjestaaLuontiajanMukaan(): Unit = {
+    when(
+      userService.getEnrichedUserDetails(any)
+    ).thenReturn(
+      User(
+        userOid = "lahettaja-oid",
+        authorities = List(SecurityConstants.SECURITY_ROOLI_CRUD_FULL)
+      )
+    )
+    when(esittelijaService.haeEsittelijaNimi(any[String])).thenAnswer(invocation =>
+      invocation.getArgument(0, classOf[String])
+    )
+
+    mvc
+      .perform(get(s"/tutu-backend/api/hakemus/hakemus-333/yhteinenkasittely?sort=asc"))
+      .andExpect(status().isOk)
+      .andExpect(jsonPath("$[0].aloitusViesti.viesti", equalTo("Kysymys body")))
+      .andExpect(jsonPath("$[1].aloitusViesti.viesti", equalTo("Toinen kyssäri")))
+
+    mvc
+      .perform(get(s"/tutu-backend/api/hakemus/hakemus-333/yhteinenkasittely?sort=desc"))
+      .andExpect(status().isOk)
+      .andExpect(jsonPath("$[0].aloitusViesti.viesti", equalTo("Toinen kyssäri")))
+      .andExpect(jsonPath("$[1].aloitusViesti.viesti", equalTo("Kysymys body")))
+  }
+
+  @Test
+  @WithMockUser(value = "lahettaja-oid", authorities = Array(SecurityConstants.SECURITY_ROOLI_CRUD_FULL))
   @Order(8)
   def poistaYKViestiPalauttaa204(): Unit = {
     ////////
