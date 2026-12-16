@@ -1,3 +1,5 @@
+import { Stack } from '@mui/system';
+import { OphTypography } from '@opetushallitus/oph-design-system';
 import { OphThemeProvider } from '@opetushallitus/oph-design-system/theme';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import React, { useEffect } from 'react';
@@ -8,6 +10,9 @@ import {
   Route,
   Outlet,
   Navigate,
+  isRouteErrorResponse,
+  useRouteError,
+  useLocation,
 } from 'react-router-dom';
 
 import FilemakerListViewPage from '@/src/app/filemaker/page';
@@ -96,9 +101,28 @@ const RootLayout = () => {
   );
 };
 
+const RouteError = () => {
+  const error = useRouteError();
+  const location = useLocation();
+
+  return (
+    <Stack>
+      <OphTypography variant={'h5'}>
+        Odottamaton virhe sivulla {location.pathname}
+      </OphTypography>
+      {isRouteErrorResponse(error) && (
+        <Stack>
+          <OphTypography variant="h5">{error.status}</OphTypography>
+          <OphTypography variant="label">{error.statusText}</OphTypography>
+        </Stack>
+      )}
+    </Stack>
+  );
+};
+
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route path="/" element={<RootLayout />}>
+    <Route path="/" element={<RootLayout />} errorElement={<RouteError />}>
       <Route index element={<MainPage />}></Route>
       <Route path="/tekstipohjat" element={<TekstipohjatLayout />}>
         <Route path="viestipohjat" element={<ViestipohjatPage />} />
