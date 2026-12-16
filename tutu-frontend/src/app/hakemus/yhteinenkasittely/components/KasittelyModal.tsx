@@ -76,6 +76,11 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
     setAihe(_aihe);
   }, [viesti]);
 
+  const handleSetAihe = (aihe?: string) => {
+    setState({ ...state, aihe });
+    setAihe(aihe);
+  };
+
   const handleSetTyopari = (tyopariId?: string) => {
     setState({ ...state, tyopariId });
     setTyopari(tyopariId);
@@ -85,6 +90,12 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
     setState({ ...state, kysymys });
     setKysymys(kysymys);
   };
+
+  const disableSend =
+    !state.aihe ||
+    !state.tyopariId ||
+    !state.kysymys ||
+    state.kysymys.length === 0;
 
   const { t } = useTranslations();
 
@@ -130,7 +141,7 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
           <OphSelectFormFieldPatched
             label={t('hakemus.yhteinenkasittely.uusiKasittely.aihe')}
             placeholder={t('yleiset.valitse')}
-            onChange={(e) => setAihe(e.target.value)}
+            onChange={(e) => handleSetAihe(e.target.value)}
             data-testid="yhteinenkasittely-uusiKasittely-aihe"
             options={aiheet.map((aihe) => ({
               value: aihe.id,
@@ -178,6 +189,7 @@ export const UusiKasittelyModal: React.FC<UusiKasittelyModalProps> = ({
               </OphButton>
               <OphButton
                 variant="contained"
+                disabled={disableSend}
                 onClick={() => handleSend(true)}
                 data-testid="yhteinenkasittely-uusiKasittely-laheta"
               >
@@ -249,6 +261,9 @@ export const JatkoKasittelyModal: React.FC<JatkoKasittelyModalProps> = ({
       esittelija.esittelijaOid !==
       parentKasittely.aloitusViesti.vastaanottajaOid,
   );
+
+  const disableSend =
+    !state.tyopariId || !state.kysymys || state.kysymys.length === 0;
 
   return (
     <Modal
@@ -335,6 +350,7 @@ export const JatkoKasittelyModal: React.FC<JatkoKasittelyModalProps> = ({
               </OphButton>
               <OphButton
                 variant="contained"
+                disabled={disableSend}
                 onClick={() => handleSend(true)}
                 data-testid="yhteinenkasittely-uusiKasittely-laheta"
               >

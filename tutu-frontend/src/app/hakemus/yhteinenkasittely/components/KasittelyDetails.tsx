@@ -6,7 +6,7 @@ import {
   ophColors,
   OphInputFormField,
 } from '@opetushallitus/oph-design-system';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { useEsittelijat } from '@/src/hooks/useEsittelijat';
 import { formatHelsinki } from '@/src/lib/dateUtils';
@@ -150,15 +150,30 @@ const VastausInput: React.FC<VastausInputProps> = ({
   const { t } = useTranslations();
   const { data: esittelijat } = useEsittelijat();
 
+  const [vastausToShow, setVastausToShow] = useState(
+    undefined as string | undefined,
+  );
+
+  useEffect(() => {
+    const _vastaus = viesti?.viesti;
+    handleSetVastausToShow(_vastaus);
+  }, [viesti]);
+
+  const handleSetVastausToShow = (vastaus: string | undefined) => {
+    setVastausToShow(vastaus);
+    handleChange({ id: viesti?.id, parentId: aloitusViesti.id }, vastaus ?? '');
+  };
+
   const vastaaja = esittelijat.find(
     (esittelija) => esittelija.esittelijaOid === user?.userOid,
   );
   const name = `${vastaaja?.etunimi} ${vastaaja?.sukunimi}`;
-  const vastausToShow: string | undefined = viesti?.viesti;
   const backgroundColor = `rgba(${parseInt(ophColors.lightBlue2.slice(1, 3), 16)}, ${parseInt(
     ophColors.lightBlue2.slice(3, 5),
     16,
   )}, ${parseInt(ophColors.lightBlue2.slice(5, 7), 16)}, 0.25)`;
+
+  const disableSend = !vastausToShow || vastausToShow.length === 0;
 
   return (
     <React.Fragment key={`${viesti?.id || aloitusViesti.id!}--vastaus`}>
@@ -201,18 +216,14 @@ const VastausInput: React.FC<VastausInputProps> = ({
           multiline
           minRows={4}
           defaultValue={vastausToShow ?? ''}
-          onChange={(e) =>
-            handleChange(
-              { id: viesti?.id, parentId: aloitusViesti.id },
-              e.target.value,
-            )
-          }
+          onChange={(e) => handleSetVastausToShow(e.target.value)}
           sx={{ width: '100%', marginTop: '5px' }}
           data-testid={`kysymys-details-${aloitusViesti.id}__vastaus-field`}
         />
         <Box sx={{ marginTop: '16px' }}>
           <Button
             variant="contained"
+            disabled={disableSend}
             onClick={() =>
               handleSend({ id: viesti?.id, parentId: aloitusViesti.id }, true)
             }
