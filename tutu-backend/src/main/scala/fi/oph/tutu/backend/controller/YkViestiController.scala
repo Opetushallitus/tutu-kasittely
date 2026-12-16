@@ -123,13 +123,14 @@ class YkViestiController(
   )
   def haeHakemuksenYkViestiketjut(
     @PathVariable("hakemusOid") hakemusOid: String,
+    @RequestParam(required = false, defaultValue = "asc") sort: String,
     request: jakarta.servlet.http.HttpServletRequest
   ): ResponseEntity[Any] = {
     try {
       Try {
         val user    = userService.getEnrichedUserDetails(true)
         val userOid = user.userOid
-        ykViestiService.haeHakemuksenYkViestiketjut(userOid, hakemusOid)
+        ykViestiService.haeHakemuksenYkViestiketjut(userOid, hakemusOid, SortDef.fromString(sort))
       } match {
         case Success(ykViestit) =>
           val response = mapper.writeValueAsString(

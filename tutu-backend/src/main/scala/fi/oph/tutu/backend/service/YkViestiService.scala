@@ -32,7 +32,8 @@ class YkViestiService(
 
   def haeHakemuksenYkViestiketjut(
     userOid: String,
-    hakemusOid: String
+    hakemusOid: String,
+    sortDef: SortDef = SortDef.Asc
   ): Seq[YkViestiKetju] = {
     val ykViestit = ykViestiRepository.haeHakemuksenYkViestit(hakemusOid)
 
@@ -40,7 +41,8 @@ class YkViestiService(
       ykViesti.lahettajaOid.contains(userOid) || ykViesti.lahetetty.nonEmpty
     })
 
-    val aloitusViestit = filteredYkViestit.filter(_.parentId.isEmpty).sortBy(_.luotu)
+    val aloitusViestitAsc = filteredYkViestit.filter(_.parentId.isEmpty).sortBy(_.luotu)
+    val aloitusViestit    = if (sortDef == SortDef.Desc) aloitusViestitAsc.reverse else aloitusViestitAsc
 
     aloitusViestit.map { viesti =>
       val jatkoKasittelyt = filteredYkViestit.filter(_.parentId.contains(viesti.id)).sortBy(_.luotu)
