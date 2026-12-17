@@ -110,6 +110,13 @@ export const handleSuccessMessage = (
 
 export const isDefined = (val: unknown) => val !== undefined && val !== null;
 
+export const onlyDigits = (value: string): string => value.replace(/\D/g, '');
+
+export const parseVuosi = (value: string): number | undefined => {
+  const digits = onlyDigits(value);
+  return digits ? Number(digits) : undefined;
+};
+
 export const clearValues = <T extends object>(obj: T | null | undefined): T =>
   Object.fromEntries(
     Object.entries(obj ?? {}).map(([key, value]) => [

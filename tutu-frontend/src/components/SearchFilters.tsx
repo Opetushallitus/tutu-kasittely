@@ -28,6 +28,7 @@ import { useEsittelijat } from '@/src/hooks/useEsittelijat';
 import { useKoodistoOptions } from '@/src/hooks/useKoodistoOptions';
 import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
 import { OphSelectOption } from '@/src/lib/types/common';
+import { onlyDigits } from '@/src/lib/utils';
 
 const clearAdornment = (onClear: () => void, show: boolean) =>
   show ? (
@@ -189,7 +190,7 @@ export const SearchFilters = ({
           onKeyDown={handleKeyDown}
           label={t('haku.paattymisVuosi')}
           value={values.paattymisVuosi}
-          onChange={(e) => setPaattymisVuosi(e.target.value.replace(/\D/g, ''))}
+          onChange={(e) => setPaattymisVuosi(onlyDigits(e.target.value))}
           data-testid="haku-paattymisvuosi"
           sx={{ width: '100%' }}
           endAdornment={clearAdornment(
@@ -203,7 +204,7 @@ export const SearchFilters = ({
           onKeyDown={handleKeyDown}
           label={t('haku.todistusVuosi')}
           value={values.todistusVuosi}
-          onChange={(e) => setTodistusVuosi(e.target.value.replace(/\D/g, ''))}
+          onChange={(e) => setTodistusVuosi(onlyDigits(e.target.value))}
           data-testid="haku-todistusvuosi"
           sx={{ width: '100%' }}
           endAdornment={clearAdornment(

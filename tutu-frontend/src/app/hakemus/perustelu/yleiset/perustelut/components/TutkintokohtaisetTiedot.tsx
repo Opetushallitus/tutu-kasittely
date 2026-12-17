@@ -8,6 +8,7 @@ import React from 'react';
 import { OphRadioGroupWithClear } from '@/src/components/OphRadioGroupWithClear';
 import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
 import { Tutkinto } from '@/src/lib/types/tutkinto';
+import { parseVuosi } from '@/src/lib/utils';
 
 const RangeDash = () => (
   <OphTypography variant="body1" sx={{ marginTop: '6px' }}>
@@ -49,7 +50,7 @@ const Suoritusvuodet = ({ tutkinto, updateTutkinto }: FieldProps) => {
           data-testid={`yleiset-perustelut__tutkinto-${tutkinto.jarjestys}--suoritusvuodet-alku`}
           value={tutkinto.aloitusVuosi || ''}
           onChange={(event) =>
-            updateTutkinto({ aloitusVuosi: Number(event.target.value) })
+            updateTutkinto({ aloitusVuosi: parseVuosi(event.target.value) })
           }
           inputProps={{ maxLength: 4, size: 6 }}
         />
@@ -59,7 +60,7 @@ const Suoritusvuodet = ({ tutkinto, updateTutkinto }: FieldProps) => {
           data-testid={`yleiset-perustelut__tutkinto-${tutkinto.jarjestys}--suoritusvuodet-loppu`}
           value={tutkinto.paattymisVuosi || ''}
           onChange={(event) =>
-            updateTutkinto({ paattymisVuosi: Number(event.target.value) })
+            updateTutkinto({ paattymisVuosi: parseVuosi(event.target.value) })
           }
           inputProps={{ maxLength: 4, size: 6 }}
         />

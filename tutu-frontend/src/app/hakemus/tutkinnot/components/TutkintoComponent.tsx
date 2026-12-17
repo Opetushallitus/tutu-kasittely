@@ -16,6 +16,7 @@ import { useHakemus } from '@/src/context/HakemusContext';
 import { TFunction } from '@/src/lib/localization/hooks/useTranslations';
 import { OphSelectOption } from '@/src/lib/types/common';
 import { Tutkinto } from '@/src/lib/types/tutkinto';
+import { parseVuosi } from '@/src/lib/utils';
 
 // Remember to update these in PaatosTekstiGenerator
 
@@ -301,11 +302,13 @@ export const TutkintoComponent = ({
           onChange={(event) =>
             updateCurrentTutkinto({
               ...tutkinto,
-              aloitusVuosi: Number(event.target.value),
+              aloitusVuosi: parseVuosi(event.target.value),
             })
           }
           value={tutkinto.aloitusVuosi ?? ''}
           inputProps={{
+            maxLength: 4,
+            inputMode: 'numeric',
             'data-testid': `tutkinto-aloitusvuosi-${tutkinto.jarjestys}`,
           }}
         />
@@ -315,11 +318,13 @@ export const TutkintoComponent = ({
           onChange={(event) =>
             updateCurrentTutkinto({
               ...tutkinto,
-              paattymisVuosi: Number(event.target.value),
+              paattymisVuosi: parseVuosi(event.target.value),
             })
           }
           value={tutkinto.paattymisVuosi ?? ''}
           inputProps={{
+            maxLength: 4,
+            inputMode: 'numeric',
             'data-testid': `tutkinto-paattymisvuosi-${tutkinto.jarjestys}`,
           }}
         />
