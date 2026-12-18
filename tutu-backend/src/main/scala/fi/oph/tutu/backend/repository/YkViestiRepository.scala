@@ -256,6 +256,33 @@ class YkViestiRepository extends BaseResultHandlers {
     }
   }
 
+  def merkitseYkViestiLuetuksi(
+    id: UUID,
+    userOid: String
+  ): Int = {
+    try {
+      db.run(
+        sqlu"""
+            UPDATE yk_viesti
+            SET
+              luettu = array_append(COALESCE(luettu, '{}'), $userOid::varchar),
+              muokkaaja = $userOid
+            WHERE
+              id = ${id.toString}::uuid
+              AND NOT ($userOid = ANY(COALESCE(luettu, '{}')))
+          """,
+        "merkitse_yk_viesti_luetuksi"
+      )
+    } catch {
+      case e: Exception =>
+        LOG.error(s"Yhteiskäsittelyn viestin merkitseminen luetuksi epäonnistui: $e")
+        throw new RuntimeException(
+          s"Yhteiskäsittelyn viestin merkitseminen luetuksi epäonnistui: ${e.getMessage}",
+          e
+        )
+    }
+  }
+
   def haeHakemuksenYkViestit(
     hakemusOid: String
   ): Seq[YkViesti] = {

@@ -3,7 +3,7 @@ package fi.oph.tutu.backend.service
 import fi.oph.tutu.backend.IntegrationTestBase
 import fi.oph.tutu.backend.domain.*
 import org.junit.jupiter.api.*
-import org.junit.jupiter.api.Assertions.{assertThrows, assertTrue}
+import org.junit.jupiter.api.Assertions.{assertEquals, assertThrows, assertTrue}
 import org.mockito.MockitoAnnotations
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.test.context.ActiveProfiles
@@ -157,6 +157,76 @@ class YkViestiServiceTest extends IntegrationTestBase {
 
     assert(result.muokkaaja.get == "VastaanottajaOid-1")
     assert(result.muokattu.nonEmpty)
+  }
+
+  @Test
+  def vastausOhjautuuKysymyksenLahettajalleJaNakyyUutenaVastauksena(): Unit = {
+    val hakemusOid  = "HakemusOid-1"
+    val kysyjaOid   = "Kysyja-vastaanottaja-testi"
+    val vastaajaOid = "Vastaaja-vastaanottaja-testi"
+    val kysymysId   = ykViestiRepository.tallennaHakemuksenYkViesti(
+      YkViesti(
+        id = null,
+        hakemusOid = HakemusOid(hakemusOid),
+        lahettajaOid = Some(kysyjaOid),
+        vastaanottajaOid = Some(vastaajaOid),
+        viesti = Some("Kysymys"),
+        luoja = Some(kysyjaOid),
+        hakija = null,
+        lahetetty = Some(java.time.LocalDateTime.now()),
+        aihe = ykViestiAiheRepository.haeYkViestinAiheet().headOption.map(_.id.toString),
+        tyyppi = YkViestiTyyppi.kysymys
+      )
+    )
+
+    ykViestiService.tallennaHakemuksenYkViesti(
+      hakemusOid = hakemusOid,
+      user = User(userOid = vastaajaOid, authorities = List.empty, asiointikieli = None),
+      ykKysymys = YkKysymysDTO(
+        parentId = Some(kysymysId.toString),
+        viesti = Some("Vastaus"),
+        laheta = Some(true),
+        tyyppi = YkViestiTyyppi.vastaus
+      )
+    )
+
+    val vastaus = ykViestiRepository
+      .haeHakemuksenYkViestit(hakemusOid)
+      .find(_.parentId.contains(kysymysId))
+      .get
+    assertEquals(Some(kysyjaOid), vastaus.vastaanottajaOid)
+
+    val lahetetytKysymykset = ykViestiService.haeYkLahetetytViestit(kysyjaOid, None)
+    assertEquals(ViestinTila.uusiVastaus, lahetetytKysymykset.find(_.id == kysymysId).get.status)
+  }
+
+  @Test
+  def merkitseYkViestiLuetuksiToimiiViestilleJollaOnAihe(): Unit = {
+    val hakemusOid = "HakemusOid-1"
+    val lukijaOid  = "Lukija-aihe-testi"
+    val viestiId   = ykViestiRepository.tallennaHakemuksenYkViesti(
+      YkViesti(
+        id = null,
+        hakemusOid = HakemusOid(hakemusOid),
+        lahettajaOid = Some("Lahettaja-aihe-testi"),
+        vastaanottajaOid = Some(lukijaOid),
+        viesti = Some("Kysymys"),
+        luoja = Some("Lahettaja-aihe-testi"),
+        hakija = null,
+        lahetetty = Some(java.time.LocalDateTime.now()),
+        aihe = ykViestiAiheRepository.haeYkViestinAiheet().headOption.map(_.id.toString),
+        tyyppi = YkViestiTyyppi.kysymys
+      )
+    )
+
+    ykViestiService.merkitseYkViestiLuetuksi(
+      hakemusOid = hakemusOid,
+      viestiId = viestiId.toString,
+      user = User(userOid = lukijaOid, authorities = List.empty, asiointikieli = None)
+    )
+
+    val result = ykViestiRepository.haeYkViesti(hakemusOid, viestiId.toString).get
+    assertEquals(Seq(lukijaOid), result.luettu)
   }
 
   @Test
