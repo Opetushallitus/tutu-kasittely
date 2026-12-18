@@ -16,6 +16,7 @@ import {
   paatosKieli,
 } from '@/src/constants/hakemuspalveluSisalto';
 import { useHakemus } from '@/src/context/HakemusContext';
+import { useSuoritetutToimenpiteet } from '@/src/hooks/useSuoritetutToimenpiteet';
 import useToaster, { TALLENNA_TOAST_DURATION } from '@/src/hooks/useToaster';
 import { findSisaltoQuestionAndAnswer } from '@/src/lib/hakemuspalveluUtils';
 import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
@@ -42,13 +43,47 @@ export default function PerustietoPage() {
     updateError,
   } = useHakemus();
 
+  const onLopullinenPaatos =
+    hakemus?.hakemusKoskee === HakemusKoskee.LOPULLINEN_PAATOS;
+
+  const {
+    suoritetutToimenpiteet,
+    paivitaSuoritetutToimenpiteet,
+    tallennaSuoritetutToimenpiteet,
+    hasChanges: suoritetutToimenpiteetHasChanges,
+    discard: discardSuoritetutToimenpiteet,
+    isUpdateOngoing: isSavingSuoritetutToimenpiteet,
+    isUpdateSuccess: isSuoritetutToimenpiteetUpdateSuccess,
+    updateError: suoritetutToimenpiteetUpdateError,
+  } = useSuoritetutToimenpiteet(
+    onLopullinenPaatos ? hakemus?.hakemusOid : undefined,
+  );
+
+  const anyChanges = hasChanges || suoritetutToimenpiteetHasChanges;
+
+  const saveAll = () => {
+    if (hasChanges) save();
+    if (suoritetutToimenpiteetHasChanges) tallennaSuoritetutToimenpiteet();
+  };
+
+  const discardAll = () => {
+    discardHakemus();
+    discardSuoritetutToimenpiteet();
+  };
+
   useEffect(() => {
     handleFetchError(addToast, error, 'virhe.hakemuksenLataus', t);
     handleFetchError(addToast, updateError, 'virhe.tallennus', t);
-  }, [error, updateError, addToast, t]);
+    handleFetchError(
+      addToast,
+      suoritetutToimenpiteetUpdateError,
+      'virhe.tallennus',
+      t,
+    );
+  }, [error, updateError, suoritetutToimenpiteetUpdateError, addToast, t]);
 
   useEffect(() => {
-    if (isUpdateSuccess) {
+    if (isUpdateSuccess || isSuoritetutToimenpiteetUpdateSuccess) {
       addToast({
         key: 'yleiset.tallennusOnnistui',
         type: 'success',
@@ -56,7 +91,7 @@ export default function PerustietoPage() {
         timeMs: TALLENNA_TOAST_DURATION,
       });
     }
-  }, [isUpdateSuccess, addToast, t]);
+  }, [isUpdateSuccess, isSuoritetutToimenpiteetUpdateSuccess, addToast, t]);
 
   if (error) {
     return <></>;
@@ -78,15 +113,17 @@ export default function PerustietoPage() {
 
   return (
     <Stack spacing={2} sx={{ marginRight: theme.spacing(3) }}>
-      <UnsavedChangesGuard enabled={hasChanges} onDiscard={discardHakemus} />
+      <UnsavedChangesGuard enabled={anyChanges} onDiscard={discardAll} />
       <OphTypography variant={'h2'} data-testid="perustiedot-otsikko">
         {t('hakemus.perustiedot.otsikko')}
       </OphTypography>
-      {hakemus.hakemusKoskee === HakemusKoskee.LOPULLINEN_PAATOS ? (
+      {onLopullinenPaatos ? (
         <LopullisenHakemuksenSisalto
           hakemus={hakemus}
           t={t}
           updateHakemus={updateLocal}
+          suoritetutToimenpiteet={suoritetutToimenpiteet}
+          updateSuoritetutToimenpiteet={paivitaSuoritetutToimenpiteet}
         />
       ) : (
         <EhdollisenHakemuksenSisalto hakemus={hakemus} t={t} />
@@ -107,9 +144,9 @@ export default function PerustietoPage() {
       </Stack>
       <Peruutus hakemus={hakemus} updateHakemus={updateLocal} t={t} />
       <SaveRibbon
-        onSave={save}
-        isSaving={isSaving ?? false}
-        hasChanges={hasChanges}
+        onSave={saveAll}
+        isSaving={(isSaving ?? false) || isSavingSuoritetutToimenpiteet}
+        hasChanges={anyChanges}
         lastSaved={hakemus.muokattu}
         modifier={hakemus.muokkaaja}
       />

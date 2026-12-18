@@ -256,14 +256,14 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
     val sopeutumisajanTyonantaja =
       haeKysymyksenTiedot(
         hakemus.sisalto,
-        Constants.ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMUSAIKA_TYONANATAJA
+        Constants.ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_TYONANTAJA
       )
         .map(_.value.head.label.getOrElse(lang, ""))
 
     val sopeutumisajanTodistuspvm: String =
       haeKysymyksenTiedot(
         hakemus.sisalto,
-        Constants.ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMUSAIKA_TODISTUSPVM
+        Constants.ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_TODISTUSPVM
       )
         .flatMap(_.value.head.label.get(lang))
         .getOrElse("")

@@ -41,7 +41,7 @@ import { RefObject, useEffect, useState } from 'react';
 
 import { Toolbar } from './Toolbar';
 
-import { validateUrl } from '@/src/components/editor/editor-utils';
+import { exportHtml, validateUrl } from '@/src/components/editor/editor-utils';
 import { ExtendedTextNode } from '@/src/components/editor/ExtendedTextNode';
 import FloatingLinkEditorPlugin from '@/src/components/editor/FloatingLinkEditorPlugin';
 import ValitsePohjaProps from '@/src/components/editor/ValitsePohjaProps';
@@ -188,6 +188,7 @@ export function Editor({
           if (!tags.has('silent')) {
             onChange(editor);
           }
+          console.log(exportHtml(editor));
         }}
       />
       <>

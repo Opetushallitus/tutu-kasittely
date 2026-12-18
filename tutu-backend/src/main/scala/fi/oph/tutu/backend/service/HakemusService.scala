@@ -106,6 +106,7 @@ class HakemusService(
     val ataruHakemus             = haeAtaruHakemus(hakemus.hakemusOid)
     val suoritusMaaKoodiUri      = ataruHakemusParser.parseLopullinenPaatosSuoritusmaaMaakoodiUri(ataruHakemus)
     val vastaavaEhdollinenPaatos = ataruHakemusParser.parseLopullinenPaatosVastaavaEhdollinen(ataruHakemus)
+    val suoritetutToimenpiteet   = ataruHakemusParser.parseLopullinenPaatosSuoritetutToimenpiteet(ataruHakemus)
     val esittelijaId             = resolveEsittelijaId(suoritusMaaKoodiUri)
 
     val transactionalAction = for {
@@ -135,6 +136,11 @@ class HakemusService(
       savedPaatos <- paatosRepository.tallennaPaatosAction(
         hakemusId,
         Paatos(hakemusId = Some(hakemusId)),
+        TUTU_SERVICE
+      )
+      suoritetutToimenpiteet <- hakemusRepository.tallennaSuoritetutToimenpiteetAction(
+        hakemusId,
+        suoritetutToimenpiteet,
         TUTU_SERVICE
       )
     } yield (hakemusId, savedPaatos)
@@ -475,6 +481,37 @@ class HakemusService(
         result
     }
   }
+
+  def haeSuoritetutToimenpiteet(hakemusOid: HakemusOid): Option[LopullinenPaatosSuoritetutToimenpiteet] =
+    hakemusRepository.haeHakemus(hakemusOid) match {
+      case None =>
+        LOG.warn(s"Suoritettujen toimenpiteiden haku epäonnistui, hakemusta ei löytynyt hakemusOidille: $hakemusOid")
+        throw new RuntimeException(
+          s"Suoritettujen toimenpiteiden haku epäonnistui, hakemusta ei löytynyt hakemusOidille: $hakemusOid"
+        )
+      case Some(dbHakemus) => hakemusRepository.haeSuoritetutToimenpiteet(dbHakemus.id)
+    }
+
+  def tallennaSuoritetutToimenpiteet(
+    hakemusOid: HakemusOid,
+    suoritetutToimenpiteet: LopullinenPaatosSuoritetutToimenpiteet,
+    userOid: UserOid
+  ): LopullinenPaatosSuoritetutToimenpiteet =
+    hakemusRepository.haeHakemus(hakemusOid) match {
+      case None =>
+        LOG.warn(
+          s"Suoritettujen toimenpiteiden tallennus epäonnistui, hakemusta ei löytynyt hakemusOidille: $hakemusOid"
+        )
+        throw new RuntimeException(
+          s"Suoritettujen toimenpiteiden tallennus epäonnistui, hakemusta ei löytynyt hakemusOidille: $hakemusOid"
+        )
+      case Some(dbHakemus) =>
+        hakemusRepository.tallennaTaiPaivitaSuoritetutToimenpiteet(
+          dbHakemus.id,
+          suoritetutToimenpiteet,
+          userOid.toString
+        )
+    }
 
   def haeAsiakirjat(hakemusOid: HakemusOid): Option[Asiakirja] = {
     hakemusRepository.haeHakemus(hakemusOid) match {

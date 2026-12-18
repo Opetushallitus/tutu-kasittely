@@ -143,7 +143,7 @@ class AtaruHakemusParser(koodistoService: KoodistoService) {
     findSingleStringAnswer(key, allAnswers).getOrElse("")
   }
 
-  def countryCode2Name(code: Option[String]): Option[Kielistetty] = {
+  private def countryCode2Name(code: Option[String]): Option[Kielistetty] = {
     val country = koodistoService.getKoodisto("maatjavaltiot2").find(c => c.koodiArvo == code.getOrElse(""))
     country.map(_.nimi)
   }
@@ -246,12 +246,13 @@ class AtaruHakemusParser(koodistoService: KoodistoService) {
         id = None,
         hakemusId = hakemusId,
         jarjestys = "1",
-        nimi = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_1_NIMI, answers),
-        nimiAlkuperaiskielella = None,
-        nimiKaannoksessa = None,
-        oppilaitos = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_1_OPPILAITOS, answers),
-        oppilaitosAlkuperaiskielella = None,
-        oppilaitosKaannoksessa = None,
+        nimi = None,
+        nimiAlkuperaiskielella = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_1_NIMI_ALKUPERAISKIELI, answers),
+        nimiKaannoksessa = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_1_NIMI, answers),
+        oppilaitos = None,
+        oppilaitosAlkuperaiskielella =
+          findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_1_OPPILAITOS_ALKUPERAISKIELI, answers),
+        oppilaitosKaannoksessa = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_1_OPPILAITOS, answers),
         aloitusVuosi =
           findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_1_ALOITUS_VUOSI, answers).flatMap(_.toIntOption),
         paattymisVuosi =
@@ -280,12 +281,13 @@ class AtaruHakemusParser(koodistoService: KoodistoService) {
         id = None,
         hakemusId = hakemusId,
         jarjestys = "2",
-        nimi = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_NIMI, answers),
-        nimiAlkuperaiskielella = None,
-        nimiKaannoksessa = None,
-        oppilaitos = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_OPPILAITOS, answers),
-        oppilaitosAlkuperaiskielella = None,
-        oppilaitosKaannoksessa = None,
+        nimi = None,
+        nimiAlkuperaiskielella = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_NIMI_ALKUPERAISKIELI, answers),
+        nimiKaannoksessa = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_NIMI, answers),
+        oppilaitos = None,
+        oppilaitosAlkuperaiskielella =
+          findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_OPPILAITOS_ALKUPERAISKIELI, answers),
+        oppilaitosKaannoksessa = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_OPPILAITOS, answers),
         aloitusVuosi =
           findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_ALOITUS_VUOSI, answers).flatMap(_.toIntOption),
         paattymisVuosi = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_2_LOPETUS_VUOSI, answers).flatMap(
@@ -314,12 +316,13 @@ class AtaruHakemusParser(koodistoService: KoodistoService) {
           id = None,
           hakemusId = hakemusId,
           jarjestys = if (isTutkinto2Defined) "3" else "2",
-          nimi = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_3_NIMI, answers),
-          nimiAlkuperaiskielella = None,
-          nimiKaannoksessa = None,
-          oppilaitos = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_3_OPPILAITOS, answers),
-          oppilaitosAlkuperaiskielella = None,
-          oppilaitosKaannoksessa = None,
+          nimi = None,
+          nimiAlkuperaiskielella = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_3_NIMI_ALKUPERAISKIELI, answers),
+          nimiKaannoksessa = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_3_NIMI, answers),
+          oppilaitos = None,
+          oppilaitosAlkuperaiskielella =
+            findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_3_OPPILAITOS_ALKUPERAISKIELI, answers),
+          oppilaitosKaannoksessa = findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_3_OPPILAITOS, answers),
           aloitusVuosi =
             findAnswerByAtaruKysymysId(Constants.ATARU_TUTKINTO_3_ALOITUS_VUOSI, answers).flatMap(_.toIntOption),
           paattymisVuosi =
@@ -386,6 +389,37 @@ class AtaruHakemusParser(koodistoService: KoodistoService) {
       case _ => None
     }
   }
+
+  private def parseSuoritetutToimenpiteetSopeutumisaika(
+    hakemus: AtaruHakemus
+  ): Option[SuoritetutToimenpiteetSopeutumisaika] = {
+    return None
+  }
+
+  private def parseSuoritetutToimenpiteetKelpoisuuskoe(
+    hakemus: AtaruHakemus
+  ): Option[SuoritetutToimenpiteetKelpoisuuskoe] = {
+    return None
+  }
+
+  private def parseSuoritetutToimenpiteetTaydentavatOpinnot(
+    hakemus: AtaruHakemus
+  ): Option[SuoritetutToimenpiteetTaydentavatOpinnot] = {
+    return None
+  }
+
+  def parseLopullinenPaatosSuoritetutToimenpiteet(hakemus: AtaruHakemus): LopullinenPaatosSuoritetutToimenpiteet = {
+    parseHakemusKoskee(hakemus.content) match {
+      case HAKEMUS_KOSKEE_LOPULLINEN_PAATOS =>
+        LopullinenPaatosSuoritetutToimenpiteet(
+          sopeutumisaika = parseSuoritetutToimenpiteetSopeutumisaika(hakemus),
+          kelpoisuuskoe = parseSuoritetutToimenpiteetKelpoisuuskoe(hakemus),
+          taydentavatOpinnot = parseSuoritetutToimenpiteetTaydentavatOpinnot(hakemus)
+        )
+      case _ => LopullinenPaatosSuoritetutToimenpiteet()
+    }
+  }
+
 }
 
 @Component

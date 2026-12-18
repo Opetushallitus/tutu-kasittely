@@ -1,6 +1,7 @@
 package fi.oph.tutu.backend.repository
 
 import fi.oph.tutu.backend.domain.*
+import org.json4s.jackson.Serialization
 import org.slf4j.{Logger, LoggerFactory}
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.{Component, Repository}
@@ -63,6 +64,22 @@ class HakemusRepository extends BaseResultHandlers {
         asiatunnus = r.nextStringOption(),
         hakijaEtunimet = r.nextStringOption(),
         hakijaSukunimi = r.nextStringOption()
+      )
+    )
+  }
+
+  implicit val getLopullinenPaatosSuoritetutToimenpiteetResult: GetResult[LopullinenPaatosSuoritetutToimenpiteet] = {
+    GetResult(r =>
+      LopullinenPaatosSuoritetutToimenpiteet(
+        id = r.nextStringOption().map(UUID.fromString),
+        hakemusId = r.nextStringOption().map(UUID.fromString),
+        sopeutumisaika = r.nextStringOption().map(Serialization.read[SuoritetutToimenpiteetSopeutumisaika]),
+        kelpoisuuskoe = r.nextStringOption().map(Serialization.read[SuoritetutToimenpiteetKelpoisuuskoe]),
+        taydentavatOpinnot = r.nextStringOption().map(Serialization.read[SuoritetutToimenpiteetTaydentavatOpinnot]),
+        luotu = r.nextTimestampOption().map(_.toLocalDateTime),
+        luoja = r.nextStringOption(),
+        muokattu = r.nextTimestampOption().map(_.toLocalDateTime),
+        muokkaaja = r.nextStringOption()
       )
     )
   }
@@ -444,6 +461,97 @@ class HakemusRepository extends BaseResultHandlers {
           s"Hakijan muiden hakemusten haku epäonnistui: ${e.getMessage}",
           e
         )
+    }
+  }
+
+  private def serialisoiSuoritetutToimenpiteet(
+    st: LopullinenPaatosSuoritetutToimenpiteet
+  ): (String, String, String) =
+    (
+      Serialization.write(st.sopeutumisaika.getOrElse(SuoritetutToimenpiteetSopeutumisaika())),
+      Serialization.write(st.kelpoisuuskoe.getOrElse(SuoritetutToimenpiteetKelpoisuuskoe())),
+      Serialization.write(st.taydentavatOpinnot.getOrElse(SuoritetutToimenpiteetTaydentavatOpinnot()))
+    )
+
+  def tallennaSuoritetutToimenpiteetAction(
+    hakemusId: UUID,
+    suoritetutToimenpiteet: LopullinenPaatosSuoritetutToimenpiteet,
+    luoja: String
+  ): DBIO[LopullinenPaatosSuoritetutToimenpiteet] = {
+    val (sopeutumisaika, kelpoisuuskoe, taydentavatOpinnot) = serialisoiSuoritetutToimenpiteet(suoritetutToimenpiteet)
+
+    sql"""
+          INSERT INTO lopullinen_paatos_suoritetut_toimenpiteet (
+            hakemus_id,
+            sopeutumisaika,
+            kelpoisuuskoe,
+            taydentavat_opinnot,
+            luoja
+          ) VALUES (
+            ${hakemusId.toString}::uuid,
+            $sopeutumisaika::jsonb,
+            $kelpoisuuskoe::jsonb,
+            $taydentavatOpinnot::jsonb,
+            $luoja
+          ) RETURNING id, hakemus_id, sopeutumisaika, kelpoisuuskoe, taydentavat_opinnot, luotu, luoja, muokattu, muokkaaja
+        """.as[LopullinenPaatosSuoritetutToimenpiteet].head
+  }
+
+  def haeSuoritetutToimenpiteet(hakemusId: UUID): Option[LopullinenPaatosSuoritetutToimenpiteet] = {
+    try {
+      db.run(
+        sql"""
+          SELECT id, hakemus_id, sopeutumisaika, kelpoisuuskoe, taydentavat_opinnot, luotu, luoja, muokattu, muokkaaja
+          FROM lopullinen_paatos_suoritetut_toimenpiteet
+          WHERE hakemus_id = ${hakemusId.toString}::uuid
+        """.as[LopullinenPaatosSuoritetutToimenpiteet].headOption,
+        "hae_suoritetut_toimenpiteet"
+      )
+    } catch {
+      case e: Exception =>
+        LOG.error(s"Suoritettujen toimenpiteiden haku epäonnistui: $e")
+        throw new RuntimeException(s"Suoritettujen toimenpiteiden haku epäonnistui: ${e.getMessage}", e)
+    }
+  }
+
+  /**
+   * Korvaa suoritetut toimenpiteet kokonaan. Luo rivin, jos sitä ei vielä ole.
+   */
+  def tallennaTaiPaivitaSuoritetutToimenpiteet(
+    hakemusId: UUID,
+    suoritetutToimenpiteet: LopullinenPaatosSuoritetutToimenpiteet,
+    kayttaja: String
+  ): LopullinenPaatosSuoritetutToimenpiteet = {
+    val (sopeutumisaika, kelpoisuuskoe, taydentavatOpinnot) = serialisoiSuoritetutToimenpiteet(suoritetutToimenpiteet)
+    try {
+      db.run(
+        sql"""
+          INSERT INTO lopullinen_paatos_suoritetut_toimenpiteet (
+            hakemus_id,
+            sopeutumisaika,
+            kelpoisuuskoe,
+            taydentavat_opinnot,
+            luoja
+          ) VALUES (
+            ${hakemusId.toString}::uuid,
+            $sopeutumisaika::jsonb,
+            $kelpoisuuskoe::jsonb,
+            $taydentavatOpinnot::jsonb,
+            $kayttaja
+          )
+          ON CONFLICT (hakemus_id) DO UPDATE SET
+            sopeutumisaika = EXCLUDED.sopeutumisaika,
+            kelpoisuuskoe = EXCLUDED.kelpoisuuskoe,
+            taydentavat_opinnot = EXCLUDED.taydentavat_opinnot,
+            muokkaaja = $kayttaja
+          RETURNING id, hakemus_id, sopeutumisaika, kelpoisuuskoe, taydentavat_opinnot, luotu, luoja, muokattu, muokkaaja
+        """.as[LopullinenPaatosSuoritetutToimenpiteet].head,
+        "tallenna_tai_paivita_suoritetut_toimenpiteet"
+      )
+    } catch {
+      case e: Exception =>
+        LOG.error(s"Suoritettujen toimenpiteiden tallennus epäonnistui: $e")
+        throw new RuntimeException(s"Suoritettujen toimenpiteiden tallennus epäonnistui: ${e.getMessage}", e)
     }
   }
 }

@@ -701,6 +701,93 @@ class HakemusController(
     }
   }
 
+  @GetMapping(
+    path = Array("hakemus/{hakemusOid}/suoritetut-toimenpiteet"),
+    produces = Array(MediaType.APPLICATION_JSON_VALUE)
+  )
+  def haeSuoritetutToimenpiteet(
+    @PathVariable("hakemusOid") hakemusOid: String,
+    request: jakarta.servlet.http.HttpServletRequest
+  ): ResponseEntity[Any] = {
+    Try {
+      hakemusService.haeSuoritetutToimenpiteet(HakemusOid(hakemusOid))
+    } match {
+      case Success(None) =>
+        LOG.warn(s"Suoritettuja toimenpiteitä ei löytynyt hakemusOid:lla: $hakemusOid")
+        errorMessageMapper.mapPlainErrorMessage("Suoritettuja toimenpiteitä ei löytynyt", HttpStatus.NOT_FOUND)
+      case Success(Some(suoritetutToimenpiteet)) =>
+        auditLog.logRead(
+          "hakemus/{hakemusOid}/suoritetut-toimenpiteet",
+          hakemusOid,
+          ReadSuoritetutToimenpiteet,
+          request
+        )
+        ResponseEntity.status(HttpStatus.OK).body(mapper.writeValueAsString(suoritetutToimenpiteet))
+      case Failure(exception) =>
+        LOG.error(s"Suoritettujen toimenpiteiden haku epäonnistui, hakemusOid: $hakemusOid", exception)
+        errorMessageMapper.mapErrorMessage(exception)
+    }
+  }
+
+  @PutMapping(
+    path = Array("hakemus/{hakemusOid}/suoritetut-toimenpiteet"),
+    consumes = Array(MediaType.APPLICATION_JSON_VALUE),
+    produces = Array(MediaType.APPLICATION_JSON_VALUE)
+  )
+  @Operation(
+    summary = "Tallentaa lopullisen päätöksen suoritetut toimenpiteet kokonaan",
+    description = "PUT endpoint täydelle entiteetille. Luo tiedot, jos niitä ei vielä ole.",
+    requestBody = new io.swagger.v3.oas.annotations.parameters.RequestBody(
+      content = Array(
+        new Content(schema = new Schema(implementation = classOf[LopullinenPaatosSuoritetutToimenpiteet]))
+      )
+    ),
+    responses = Array(
+      new ApiResponse(responseCode = "200", description = RESPONSE_200_DESCRIPTION),
+      new ApiResponse(responseCode = "400", description = RESPONSE_400_DESCRIPTION),
+      new ApiResponse(responseCode = "403", description = RESPONSE_403_DESCRIPTION),
+      new ApiResponse(responseCode = "500", description = RESPONSE_500_DESCRIPTION)
+    )
+  )
+  def tallennaSuoritetutToimenpiteet(
+    @PathVariable("hakemusOid") hakemusOid: String,
+    @RequestBody suoritetutToimenpiteetBytes: Array[Byte],
+    request: jakarta.servlet.http.HttpServletRequest
+  ): ResponseEntity[Any] = {
+    try {
+      val user                                                           = userService.getEnrichedUserDetails(true)
+      var suoritetutToimenpiteet: LopullinenPaatosSuoritetutToimenpiteet = null
+      try
+        suoritetutToimenpiteet =
+          mapper.readValue(suoritetutToimenpiteetBytes, classOf[LopullinenPaatosSuoritetutToimenpiteet])
+      catch {
+        case e: Exception =>
+          LOG.error(s"Suoritettujen toimenpiteiden tallennus epäonnistui: ${e.getMessage}", e)
+          return errorMessageMapper.mapPlainErrorMessage(RESPONSE_400_DESCRIPTION, HttpStatus.BAD_REQUEST)
+      }
+      val vanhat = hakemusService.haeSuoritetutToimenpiteet(HakemusOid(hakemusOid))
+      val uudet  = hakemusService.tallennaSuoritetutToimenpiteet(
+        HakemusOid(hakemusOid),
+        suoritetutToimenpiteet,
+        UserOid(user.userOid)
+      )
+      auditLog.logChanges(
+        auditLog.getUser(request),
+        Map("hakemusOid" -> hakemusOid),
+        UpdateSuoritetutToimenpiteet,
+        AuditUtil.getChanges(
+          vanhat.map(h => mapper.writeValueAsString(h)),
+          Some(mapper.writeValueAsString(uudet))
+        )
+      )
+      ResponseEntity.status(HttpStatus.OK).body(mapper.writeValueAsString(uudet))
+    } catch {
+      case e: Exception =>
+        LOG.error(s"Suoritettujen toimenpiteiden tallennus epäonnistui: ${e.getMessage}", e)
+        errorMessageMapper.mapErrorMessage(e)
+    }
+  }
+
   @PatchMapping(path = Array("hakemus/{hakemusOid}/asiatunnus"))
   @Operation(
     summary = "Päivittää hakemuksen asiatunnuksen",

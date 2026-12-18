@@ -1,54 +1,43 @@
 import { Divider, Stack } from '@mui/material';
 import { OphInputFormField } from '@opetushallitus/oph-design-system';
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 
-import { Sisalto } from '@/src/app/hakemus/perustiedot/components/Sisalto';
+import { SuoritetutToimenpiteetKelpoisuuskoeComponent } from '@/src/app/hakemus/perustiedot/components/SuoritetutToimenpiteetKelpoisuuskoeComponent';
+import { SuoritetutToimenpiteetSopeutumisaikaComponent } from '@/src/app/hakemus/perustiedot/components/SuoritetutToimenpiteetSopeutumisaikaComponent';
+import { SuoritetutToimenpiteetTaydentavatOpinnotComponent } from '@/src/app/hakemus/perustiedot/components/SuoritetutToimenpiteetTaydentavatOpinnotComponent';
 import { OphSelectFormFieldPatched } from '@/src/components/OphSelectFormFieldPatched';
-import { lopullinenPaatosSuoritukset } from '@/src/constants/hakemuspalveluSisalto';
 import { useKoodistoOptions } from '@/src/hooks/useKoodistoOptions';
-import {
-  buildLopullinenPaatosSuoritusItems,
-  sisaltoItemMatches,
-} from '@/src/lib/hakemuspalveluUtils';
 import { TFunction } from '@/src/lib/localization/hooks/useTranslations';
-import { useTranslationsOfLanguage } from '@/src/lib/localization/hooks/useTranslationsOfLanguage';
 import { Hakemus } from '@/src/lib/types/hakemus';
+import { SuoritetutToimenpiteet } from '@/src/lib/types/suoritetutToimenpiteet';
+
+const onTyhja = (obj?: object | null | undefined): boolean =>
+  !obj ||
+  Object.values(obj).every(
+    (value) =>
+      value == null ||
+      value === '' ||
+      (Array.isArray(value) && value.every((item) => item === '')),
+  );
 
 export type LopullisenHakemuksenSisaltoProps = {
   hakemus: Hakemus;
   updateHakemus: (newData: Partial<Hakemus>) => void;
+  suoritetutToimenpiteet?: SuoritetutToimenpiteet;
+  updateSuoritetutToimenpiteet: (
+    newData: Partial<SuoritetutToimenpiteet>,
+  ) => void;
   t: TFunction;
 };
 
 export const LopullisenHakemuksenSisalto = ({
   hakemus,
   updateHakemus,
+  suoritetutToimenpiteet,
+  updateSuoritetutToimenpiteet,
   t,
 }: LopullisenHakemuksenSisaltoProps) => {
   const { maatJaValtiotOptions } = useKoodistoOptions();
-
-  const { tAsync } = useTranslationsOfLanguage(hakemus.lomakkeenKieli);
-
-  const [suoritusOtsikko, setSuoritusOtsikko] = useState('');
-
-  useEffect(() => {
-    tAsync('hakemus.perustiedot.lopullinenPaatos.suoritusotsikko').then(
-      setSuoritusOtsikko,
-    );
-  }, [tAsync]);
-
-  const suoritusSisallot = useMemo(() => {
-    const sisaltoTopLevelItem = hakemus.sisalto.find((item) =>
-      sisaltoItemMatches(item, lopullinenPaatosSuoritukset),
-    );
-    return sisaltoTopLevelItem
-      ? buildLopullinenPaatosSuoritusItems(
-          sisaltoTopLevelItem,
-          hakemus.lomakkeenKieli,
-          suoritusOtsikko,
-        )
-      : [];
-  }, [hakemus.sisalto, hakemus.lomakkeenKieli, suoritusOtsikko]);
 
   return (
     <Stack spacing={2}>
@@ -88,17 +77,45 @@ export const LopullisenHakemuksenSisalto = ({
         data-testid={'suoritusmaa-select'}
       />
       <Divider orientation={'horizontal'} />
-      {suoritusSisallot.map((item) => (
-        <Stack key={item.key} spacing={2}>
-          <Sisalto
-            sisalto={[item]}
-            osiot={[]}
-            lomakkeenKieli={hakemus.lomakkeenKieli}
-            filterEmpty={true}
-          />
-          <Divider orientation={'horizontal'} />
-        </Stack>
-      ))}
+      {suoritetutToimenpiteet?.sopeutumisaika &&
+        !onTyhja(suoritetutToimenpiteet.sopeutumisaika) && (
+          <>
+            <SuoritetutToimenpiteetSopeutumisaikaComponent
+              sopeutumisaika={suoritetutToimenpiteet.sopeutumisaika}
+              onChange={(sopeutumisaika) =>
+                updateSuoritetutToimenpiteet({ sopeutumisaika })
+              }
+              t={t}
+            />
+            <Divider orientation={'horizontal'} />
+          </>
+        )}
+      {suoritetutToimenpiteet?.kelpoisuuskoe &&
+        !onTyhja(suoritetutToimenpiteet.kelpoisuuskoe) && (
+          <>
+            <SuoritetutToimenpiteetKelpoisuuskoeComponent
+              kelpoisuuskoe={suoritetutToimenpiteet.kelpoisuuskoe}
+              onChange={(kelpoisuuskoe) =>
+                updateSuoritetutToimenpiteet({ kelpoisuuskoe })
+              }
+              t={t}
+            />
+            <Divider orientation={'horizontal'} />
+          </>
+        )}
+      {suoritetutToimenpiteet?.taydentavatOpinnot &&
+        !onTyhja(suoritetutToimenpiteet.taydentavatOpinnot) && (
+          <>
+            <SuoritetutToimenpiteetTaydentavatOpinnotComponent
+              taydentavatOpinnot={suoritetutToimenpiteet.taydentavatOpinnot}
+              onChange={(taydentavatOpinnot) =>
+                updateSuoritetutToimenpiteet({ taydentavatOpinnot })
+              }
+              t={t}
+            />
+            <Divider orientation={'horizontal'} />
+          </>
+        )}
     </Stack>
   );
 };

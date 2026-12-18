@@ -36,11 +36,14 @@ object AtaruHakemuksenTila {
   def isValidAtarutila(value: String): Boolean = ATARU2TUTU_TILA_MAPPINGS.contains(value)
 
   def fromHakukohdeReviewList(reviewList: Seq[HakukohdeReview]): AtaruHakemuksenTila = {
-    fromString(
-      reviewList
-        .collectFirst(review => review.state)
-        .getOrElse(AtaruHakemuksenTila.UNDEFINED)
-    )
+    if (reviewList == null)
+      fromString(AtaruHakemuksenTila.UNDEFINED)
+    else
+      fromString(
+        reviewList
+          .collectFirst(review => review.state)
+          .getOrElse(AtaruHakemuksenTila.UNDEFINED)
+      )
   }
 }
 

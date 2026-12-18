@@ -31,6 +31,10 @@ object Constants {
     AtaruKysymysId("ea25df4f-52a8-4540-83b7-19dffdd353f7", "tutu-first-degree-name")
   val ATARU_TUTKINTO_1_OPPILAITOS: AtaruKysymysId =
     AtaruKysymysId("f79acf0e-d410-4948-9e0a-84596b092d32", "tutu-first-degree-school")
+  val ATARU_TUTKINTO_1_NIMI_ALKUPERAISKIELI: AtaruKysymysId =
+    AtaruKysymysId("b8ea03b7-20da-4d39-89e9-4faa4ee4aaa1", "tutu-first-degree-name-original-language")
+  val ATARU_TUTKINTO_1_OPPILAITOS_ALKUPERAISKIELI: AtaruKysymysId =
+    AtaruKysymysId("f79acf0e-d410-4948-9e0a-84596b092d32", "tutu-first-degree-school-original-language")
   val ATARU_TUTKINTO_1_ALOITUS_VUOSI: AtaruKysymysId =
     AtaruKysymysId("7812a33b-1ea5-4b67-918a-660f0a1a4e22", "tutu-first-degree-start-year")
   val ATARU_TUTKINTO_1_LOPETUS_VUOSI: AtaruKysymysId =
@@ -46,6 +50,10 @@ object Constants {
     AtaruKysymysId("d7eb503d-44f0-4445-8eb1-5e65c22fe764", "tutu-second-degree-name")
   val ATARU_TUTKINTO_2_OPPILAITOS: AtaruKysymysId =
     AtaruKysymysId("f369367d-300a-4b36-b19b-91f3f72c841d", "tutu-second-degree-school")
+  val ATARU_TUTKINTO_2_NIMI_ALKUPERAISKIELI: AtaruKysymysId =
+    AtaruKysymysId("b8ea03b7-20da-4d39-89e9-4faa4ee4aaa1", "tutu-second-degree-name-original-language")
+  val ATARU_TUTKINTO_2_OPPILAITOS_ALKUPERAISKIELI: AtaruKysymysId =
+    AtaruKysymysId("f79acf0e-d410-4948-9e0a-84596b092d32", "tutu-second-degree-school-original-language")
   val ATARU_TUTKINTO_2_MAA: AtaruKysymysId =
     AtaruKysymysId("38a35cad-743b-43b8-96d1-e75c9674cc5e", "tutu-second-degree-country")
   val ATARU_TUTKINTO_2_ALOITUS_VUOSI: AtaruKysymysId =
@@ -61,6 +69,10 @@ object Constants {
     AtaruKysymysId("8a75125b-0677-4695-b76a-ed058a602b0a", "tutu-third-degree-name")
   val ATARU_TUTKINTO_3_OPPILAITOS: AtaruKysymysId =
     AtaruKysymysId("3feb11ad-354e-443f-9bcf-4cb23ca8079f", "tutu-third-degree-school")
+  val ATARU_TUTKINTO_3_NIMI_ALKUPERAISKIELI: AtaruKysymysId =
+    AtaruKysymysId("b8ea03b7-20da-4d39-89e9-4faa4ee4aaa1", "tutu-third-degree-name-original-language")
+  val ATARU_TUTKINTO_3_OPPILAITOS_ALKUPERAISKIELI: AtaruKysymysId =
+    AtaruKysymysId("f79acf0e-d410-4948-9e0a-84596b092d32", "tutu-third-degree-school-original-language")
   val ATARU_TUTKINTO_3_MAA: AtaruKysymysId =
     AtaruKysymysId("cd00fb20-b4de-4a6a-888e-0aae2c0fb49d", "tutu-third-degree-country")
   val ATARU_TUTKINTO_3_ALOITUS_VUOSI: AtaruKysymysId =
@@ -100,6 +112,11 @@ object Constants {
 
   val ATARU_LOMAKE_TIETTY_TUTKINTO_TAI_OPINNOT_AINE_OPTIONS: AtaruKysymysId =
     AtaruKysymysId("370b6714-2934-4ce8-aef9-0b52f7eef4d5", "tietty-tutkinto-tai-opinnot-aine-options")
+  val ATARU_LOMAKE_TIETTY_TUTKINTO_TAI_OPINNOT_AINE_KASVATUSTIETEELLINEN_OPTIONS: AtaruKysymysId =
+    AtaruKysymysId(
+      "370b6714-2934-4ce8-aef9-0b52f7eef4d5",
+      "tietty-tutkinto-tai-opinnot-aine-kasvatustieteellinen-options"
+    )
   val ATARU_LOMAKE_TIETTY_TUTKINTO_TAI_OPINNOT_OIKEUSTIETEELLINEN_OPTIONS: AtaruKysymysId =
     AtaruKysymysId("a9c20eff-b25d-4bb6-a96d-85d30a6c0d5a", "tietty-tutkinto-tai-opinnot-oikeustieteellinen-options")
 
@@ -107,13 +124,37 @@ object Constants {
     AtaruKysymysId("337b4741-2550-4f21-adb5-69dfdcbb7829", "riittavat-opinnot-options")
   }
 
-  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMUSAIKA_TYONANATAJA: AtaruKysymysId = {
+  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_TEHTAVA: AtaruKysymysId = {
+    AtaruKysymysId(
+      "917a7238-e839-4e0c-912f-05a8bd734042",
+      "lopullinen-suoritetut-toimenpiteet-sopeutumisaika-tehtava"
+    )
+  }
+  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_AJANJAKSO: AtaruKysymysId = {
+    AtaruKysymysId(
+      "9bbcaab3-d3a0-41e3-89b7-a32a6a45cc0b",
+      "lopullinen-suoritetut-toimenpiteet-sopeutumisaika-ajanjakso"
+    )
+  }
+  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_TYONANTAJA: AtaruKysymysId = {
     AtaruKysymysId(
       "0f981e15-8afa-418f-89b4-002ac4ea20d3",
       "lopullinen-suoritetut-toimenpiteet-sopeutumisaika-tyonantaja"
     )
   }
-  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMUSAIKA_TODISTUSPVM: AtaruKysymysId = {
+  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_TYONANTAJA_YHTEYSTIEDOT: AtaruKysymysId = {
+    AtaruKysymysId(
+      "bd11b8ff-3287-43d4-8e9a-3583f00a5984",
+      "lopullinen-suoritetut-toimenpiteet-sopeutumisaika-tyonantaja-yhteystiedot"
+    )
+  }
+  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_VALVOJA: AtaruKysymysId = {
+    AtaruKysymysId(
+      "f1abcbce-e1a0-4e3f-9a96-58a25efea57a",
+      "lopullinen-suoritetut-toimenpiteet-sopeutumisaika-valvoja"
+    )
+  }
+  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_SOPEUTUMISAIKA_TODISTUSPVM: AtaruKysymysId = {
     AtaruKysymysId(
       "c904441f-27b1-4b83-bd39-77ee88532568",
       "lopullinen-suoritetut-toimenpiteet-sopeutumisaika-todistuspvm"
@@ -137,6 +178,12 @@ object Constants {
     AtaruKysymysId(
       "3af23df4-7255-445e-8c31-fa4f04ffab32",
       "lopullinen-suoritetut-toimenpiteet-taydentavat-opinnot-jarjestaja"
+    )
+  }
+  val ATARU_LOMAKE_LOPULLINEN_SUORITETUT_TOIMENPITEET_TAYDENTAVAT_OPINNOT_TODISTUSPVM: AtaruKysymysId = {
+    AtaruKysymysId(
+      "3af23df4-7255-445e-8c31-fa4f04ffab32",
+      "lopullinen-suoritetut-toimenpiteet-taydentavat-opinnot-todistuspvm"
     )
   }
 

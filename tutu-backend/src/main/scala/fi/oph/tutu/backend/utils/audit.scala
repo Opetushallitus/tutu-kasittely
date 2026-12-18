@@ -195,6 +195,14 @@ object AuditOperation {
     val name = "ASIAKIRJAT_PAIVITYS"
   }
 
+  case object UpdateSuoritetutToimenpiteet extends AuditOperation {
+    val name = "SUORITETUT_TOIMENPITEET_PAIVITYS"
+  }
+
+  case object ReadSuoritetutToimenpiteet extends AuditOperation {
+    val name = "SUORITETUT_TOIMENPITEET_LUKU"
+  }
+
   case object UpdateMaakoodi extends AuditOperation {
     val name = "MAAKOODI_PAIVITYS"
   }
