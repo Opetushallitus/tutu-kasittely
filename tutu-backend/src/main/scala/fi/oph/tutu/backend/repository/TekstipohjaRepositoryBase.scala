@@ -35,12 +35,14 @@ trait TekstipohjaRepositoryBase extends TekstipohjaResultHandlers {
     if (!sortableKategoriaFields.contains(sortParam.param)) {
       throw RuntimeException(s"Tuntematon sort kenttä: ${sortParam.param}")
     }
+    val sortDir = SortDef.toSql(sortParam.sortDef)
     try {
       db.run(
         sql"""
             SELECT id, nimi, luotu, luoja, muokattu, muokkaaja
             FROM #$kategoriaTable
-            ORDER BY #${sortParam.param} #${SortDef.toSql(sortParam.sortDef)}""".as[TekstipohjaKategoria],
+            ORDER BY #${sortParam.param} #$sortDir,
+              id #$sortDir""".as[TekstipohjaKategoria],
         kategoriaListOperation
       )
     } catch {
