@@ -7,6 +7,7 @@ import {
 import React, { ChangeEvent } from 'react';
 
 import { ClearSelectionIcon } from '@/src/components/ClearSelectionIcon';
+import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
 import { OphRadioOption } from '@/src/lib/types/common';
 
 type RadioGroupFormFieldChangeEventHandler = {
@@ -48,6 +49,7 @@ export const OphRadioGroupFormFieldWithClear = <T extends string>({
   'data-testid': dataTestId,
 }: OphRadioGroupFormFieldWithClearProps<T>) => {
   const shouldShowClearButton = showClearButton ?? value !== '';
+  const { t } = useTranslations();
 
   const labelId = `${dataTestId}-label`;
 
@@ -67,7 +69,7 @@ export const OphRadioGroupFormFieldWithClear = <T extends string>({
             disabled={disabled}
             startIcon={<ClearSelectionIcon />}
           >
-            Tyhjennä
+            {t('yleiset.tyhjennaValinta')}
           </OphButton>
         )}
       </Stack>
