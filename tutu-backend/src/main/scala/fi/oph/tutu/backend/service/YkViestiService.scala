@@ -165,11 +165,42 @@ class YkViestiService(
     }
   }
 
+  private def haeVastauksenVastaanottaja(
+    hakemusOid: String,
+    parentId: Option[String],
+    vastaajaOid: String
+  ): Option[String] = {
+    parentId.flatMap { aloitusViestiId =>
+      // Haetaan kaikki viestit, jotka kuuluvat samaan ketjuun
+      val ketjunViestit = ykViestiRepository
+        .haeHakemuksenYkViestit(hakemusOid)
+        .filter(v => v.id.toString == aloitusViestiId || v.parentId.exists(_.toString == aloitusViestiId))
+
+      // Haetaan ketjun viimeisin kysymys, joka on osoitettu vastaajalle
+      val viimeisinKysymysVastaajalle = ketjunViestit
+        .filter(v => v.tyyppi != YkViestiTyyppi.vastaus && v.lahetetty.nonEmpty)
+        .filter(_.vastaanottajaOid.contains(vastaajaOid))
+        .maxByOption(_.lahetetty)
+
+      viimeisinKysymysVastaajalle
+        .orElse(ketjunViestit.find(_.id.toString == aloitusViestiId))
+        .flatMap(_.lahettajaOid)
+    }
+  }
+
   def tallennaHakemuksenYkViesti(
     hakemusOid: String,
     user: User,
     ykKysymys: YkKysymysDTO
   ): Unit = {
+    val vastaanottajaOid =
+      if (ykKysymys.tyyppi == YkViestiTyyppi.vastaus) {
+        haeVastauksenVastaanottaja(hakemusOid, ykKysymys.parentId, user.userOid)
+          .orElse(ykKysymys.vastaanottajaOid)
+      } else {
+        ykKysymys.vastaanottajaOid
+      }
+
     ykKysymys.id match {
       case None => {
         ykViestiRepository.tallennaHakemuksenYkViesti(
@@ -178,7 +209,7 @@ class YkViestiService(
             parentId = ykKysymys.parentId.map(UUID.fromString),
             hakemusOid = HakemusOid(hakemusOid),
             lahettajaOid = Some(user.userOid),
-            vastaanottajaOid = ykKysymys.vastaanottajaOid,
+            vastaanottajaOid = vastaanottajaOid,
             viesti = ykKysymys.viesti,
             hakija = null,
             luoja = Some(user.userOid),
@@ -193,7 +224,7 @@ class YkViestiService(
           case Some(ykViesti) => {
             ykViestiRepository.muokkaaHakemuksenYkViestia(
               ykViesti.copy(
-                vastaanottajaOid = ykKysymys.vastaanottajaOid,
+                vastaanottajaOid = vastaanottajaOid,
                 viesti = ykKysymys.viesti,
                 lahetetty = Option.when(ykKysymys.laheta.contains(true))(LocalDateTime.now()),
                 aihe = ykKysymys.aihe,
@@ -243,13 +274,7 @@ class YkViestiService(
         val vastaanottajaLukijana = ykViesti.vastaanottajaOid.contains(user.userOid)
 
         if (viestistaEiLuettu && viestiLuettavissa && vastaanottajaLukijana) {
-          val luettu = ykViesti.luettu :+ user.userOid
-          ykViestiRepository.muokkaaHakemuksenYkViestia(
-            ykViesti.copy(
-              luettu = luettu,
-              muokkaaja = Some(user.userOid)
-            )
-          )
+          ykViestiRepository.merkitseYkViestiLuetuksi(ykViesti.id, user.userOid)
         }
 
       case None => throw NotFoundException(s"Yhteiskäsittelyn viesti $viestiId not found")
