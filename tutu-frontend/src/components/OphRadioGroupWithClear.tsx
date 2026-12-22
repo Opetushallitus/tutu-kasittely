@@ -8,6 +8,7 @@ import {
 import React from 'react';
 
 import { ClearSelectionIcon } from '@/src/components/ClearSelectionIcon';
+import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
 import { OphRadioOption } from '@/src/lib/types/common';
 
 interface OphRadioGroupWithClearProps<T extends string> {
@@ -46,6 +47,7 @@ export const OphRadioGroupWithClear = <T extends string>({
   inlineLabelMinWidth = 150,
 }: OphRadioGroupWithClearProps<T>) => {
   const shouldShowClearButton = showClearButton ?? value !== '';
+  const { t } = useTranslations();
 
   const clearButton = shouldShowClearButton && (
     <OphButton
@@ -55,7 +57,7 @@ export const OphRadioGroupWithClear = <T extends string>({
       disabled={disabled}
       startIcon={<ClearSelectionIcon />}
     >
-      Tyhjennä
+      {t('yleiset.tyhjennaValinta')}
     </OphButton>
   );
 
