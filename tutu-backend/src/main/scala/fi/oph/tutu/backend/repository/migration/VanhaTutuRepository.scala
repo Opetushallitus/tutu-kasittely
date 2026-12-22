@@ -91,9 +91,11 @@ class VanhaTutuRepository extends BaseResultHandlers {
         SELECT id, data_json::text
         FROM vanha_tutu
         WHERE
-          data_json->>'ashateksti_paatos' ILIKE ${qs}
+          data_json->>'ashateksti_paatos' ILIKE $qs
         OR
-          data_json->>'muistio_koonti_uusi_kaikki' ILIKE ${qs}
+          data_json->>'muistio_koonti_uusi_kaikki' ILIKE $qs
+        OR
+          data_json->>'Asiatunnus' ILIKE $qs
         ORDER BY data_json->>'Hakemus kirjattu' DESC
         OFFSET ${offset}
         LIMIT ${pageSize}
