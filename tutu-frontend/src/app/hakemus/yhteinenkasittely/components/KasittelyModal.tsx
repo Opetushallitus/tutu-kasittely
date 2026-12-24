@@ -254,7 +254,7 @@ export const JatkoKasittelyModal: React.FC<JatkoKasittelyModalProps> = ({
     setKysymys(kysymys);
   };
 
-  const jatkokysymys = parentKasittely.jatkoKasittelyt?.at(-1);
+  const aloitusViesti = parentKasittely.aloitusViesti;
 
   const filteredEsittelijat = esittelijat.filter(
     (esittelija) =>
@@ -308,7 +308,7 @@ export const JatkoKasittelyModal: React.FC<JatkoKasittelyModalProps> = ({
           <OphTypography variant="h2">
             {t('hakemus.yhteinenkasittely.jatkoKasittely.alkuperainenKysymys')}
           </OphTypography>
-          <OphTypography variant="body1">{jatkokysymys?.viesti}</OphTypography>
+          <OphTypography variant="body1">{aloitusViesti?.viesti}</OphTypography>
 
           <OphInputFormField
             defaultValue={state.kysymys}
