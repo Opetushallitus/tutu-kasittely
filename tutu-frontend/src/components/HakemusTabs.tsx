@@ -1,18 +1,12 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Box, styled, Tab, Tabs, useTheme } from '@mui/material';
 import { ophColors } from '@opetushallitus/oph-design-system';
-import React, { useRef, useEffect } from 'react';
-import {
-  Link,
-  useLocation,
-  useSearchParams,
-  useNavigate,
-} from 'react-router-dom';
-//import Link, { LinkProps } from 'next/link';
-//import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRef } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { omit } from 'remeda';
 
 import { useTranslations } from '@/src/lib/localization/hooks/useTranslations';
+import { usePendingNavigationPathname } from '@/src/lib/navigation/pendingNavigation';
 import {
   DEFAULT_BOX_BORDER,
   SMALL_FONT,
@@ -39,9 +33,7 @@ const TAB_ROUTES = {
   yhteinenkasittely: 'yhteinenkasittely',
 } as const;
 
-const useActiveTabFromPath = () => {
-  const { pathname } = useLocation();
-
+const getTabFromPath = (pathname: string) => {
   if (pathname.includes('/perustelu/')) {
     if (pathname.includes('/perustelu/yleiset')) {
       return 'perustelu.yleiset';
@@ -155,21 +147,10 @@ export const HakemusTabs = ({
 }) => {
   const theme = useTheme();
   const { t } = useTranslations();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const activeTab = useActiveTabFromPath();
-  const [selectedTabName, setSelectedTabName] = React.useState(activeTab);
+  const { pathname } = useLocation();
 
-  useEffect(() => {
-    setSelectedTabName(activeTab);
-  }, [activeTab]);
-
-  const handleChange = (_event: React.SyntheticEvent, newValue: string) => {
-    const newTabName =
-      newValue === 'perustelu.ylataso' ? 'perustelu.yleiset' : newValue;
-    setSelectedTabName(newTabName);
-    // When selecting 'Perustelu' -> select first subitem instead
-  };
+  const pendingPathname = usePendingNavigationPathname();
+  const selectedTabName = getTabFromPath(pendingPathname ?? pathname);
 
   const showSubTabs =
     selectedTabName !== undefined && SUB_TAB_NAMES.includes(selectedTabName);
@@ -215,15 +196,6 @@ export const HakemusTabs = ({
       'perustiedot')
     : false;
 
-  useEffect(() => {
-    if (displayTabName && selectedTabName !== displayTabName) {
-      const search = searchParams.toString();
-      navigate(
-        `/hakemus/${hakemusOid}/${displayTabName}${search ? `?${search}` : ''}`,
-      );
-    }
-  }, [selectedTabName, displayTabName, hakemusOid, navigate, searchParams]);
-
   return (
     <InnerBoxWrapper
       sx={{
@@ -234,7 +206,6 @@ export const HakemusTabs = ({
     >
       <Tabs
         value={displayTabName}
-        onChange={handleChange}
         orientation="vertical"
         aria-label={t('hakemusTabs.navigaatio')}
         role="navigation"
