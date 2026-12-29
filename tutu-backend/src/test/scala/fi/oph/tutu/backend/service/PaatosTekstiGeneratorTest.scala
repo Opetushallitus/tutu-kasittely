@@ -19,9 +19,7 @@ import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.cache.{Cache, CacheManager}
 
 val paatostekstiTranslations = Map[String, String](
-  "paatosteksti.maksunOikaisu" -> "<strong>Maksun oikaisu</strong><p>Päätöksestä perityt maksut perustuvat opetus- ja kulttuuriministeriön asetukseen Opetushallituksen ja sen erillisyksiköiden suoritteiden maksullisuudesta (1508/2025, 1 ja 2 §). Maksuihin voi vaatia oikaisua Opetushallitukselta. Liitteenä olevasta oikaisuvaatimusosoituksesta ilmenee oikaisuvaatimuksen määräaika ja se, miten oikaisua vaadittaessa on meneteltävä.</p><p>Käsittelymaksu 100 euroa</p>{paatosMaksu}",
-
-  "paatosteksti.maksunOikaisu.paatosMaksu" -> "<p>Päätösmaksu 395 euroa</p>",
+  "paatosteksti.maksunOikaisu" -> "<strong>Maksun oikaisu</strong><p>Päätöksestä perityt maksut perustuvat opetus- ja kulttuuriministeriön asetukseen Opetushallituksen ja sen erillisyksiköiden suoritteiden maksullisuudesta (1508/2025, 1 ja 2 §). Maksuihin voi vaatia oikaisua Opetushallitukselta. Liitteenä olevasta oikaisuvaatimusosoituksesta ilmenee oikaisuvaatimuksen määräaika ja se, miten oikaisua vaadittaessa on meneteltävä.</p><p>Käsittelymaksu 100 euroa</p>",
 
   "paatosteksti.tasoPaatosLaki" -> "<p>Lainkohdat, joihin päätös perustuu:</p><p>- Laki ulkomailla suoritettujen opintojen tuottamasta kelpoisuudesta eräisiin virkoihin ja tehtäviin (1101/2026), 1–4 ja 10–11 §</p>",
 

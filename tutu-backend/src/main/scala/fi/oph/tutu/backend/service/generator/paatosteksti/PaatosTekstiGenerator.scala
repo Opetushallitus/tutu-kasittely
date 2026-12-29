@@ -137,12 +137,8 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
     translationService.getTranslation(lang, "paatosteksti.valitusoikeus", Map("hallintoOikeus" -> hallintoOikeusNimi))
   }
 
-  private def getCommonMaksunOikaisuText(lang: Kieli, showPaatosmaksu: Boolean = true): String = {
-    val paatosMaksu =
-      if (showPaatosmaksu) translationService.getTranslation(lang, "paatosteksti.maksunOikaisu.paatosMaksu")
-      else ""
-
-    translationService.getTranslation(lang, "paatosteksti.maksunOikaisu", Map("paatosMaksu" -> paatosMaksu))
+  private def getCommonMaksunOikaisuText(lang: Kieli): String = {
+    translationService.getTranslation(lang, "paatosteksti.maksunOikaisu")
   }
 
   private def getSelectTutkintoTasoText(lang: Kieli): String = {
@@ -367,7 +363,7 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
       case Some(Ratkaisutyyppi.PeruutusTaiRaukeaminen) =>
         getCommonPaatosHeader(hakemus, tutkinnot, paatos, paatosKieli, maakoodiService)
           ++ generatePeruutusTeksti(paatosKieli, hakemus)
-          ++ getCommonMaksunOikaisuText(paatosKieli, showPaatosmaksu = false)
+          ++ getCommonMaksunOikaisuText(paatosKieli)
       case _ => getTODOText(paatosKieli)
     }
   }
@@ -391,7 +387,7 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
       s"<p>${translationService.getTranslation(paatosKieli, "paatosteksti.lopullinen.uo.paatosteksti")}</p>"
 
     val valitusoikeusBlock = getCommonPaatosValitusoikeusText(paatosKieli, hallintoOikeus.nimi.get(paatosKieli).get)
-    val maksunOikaisuBlock = getCommonMaksunOikaisuText(paatosKieli, showPaatosmaksu = false)
+    val maksunOikaisuBlock = getCommonMaksunOikaisuText(paatosKieli)
 
     hakijanTiedot
       ++ tutkinnot
@@ -421,7 +417,7 @@ class PaatosTekstiGenerator(translationService: TranslationService) {
       s"<p>${translationService.getTranslation(paatosKieli, "paatosteksti.lopullinen.ap.paatosteksti")}</p>"
 
     val valitusoikeusBlock = getCommonPaatosValitusoikeusText(paatosKieli, hallintoOikeus.nimi.get(paatosKieli).get)
-    val maksunOikaisuBlock = getCommonMaksunOikaisuText(paatosKieli, showPaatosmaksu = false)
+    val maksunOikaisuBlock = getCommonMaksunOikaisuText(paatosKieli)
 
     hakijanTiedot
       ++ tutkinnot
