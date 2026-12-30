@@ -284,9 +284,12 @@ export default function YhteinenKasittelyPage() {
           : YkViestiTyyppi.kysymys,
       };
       luoUusiKasittely(kasittely);
+      const toastMessage = laheta
+        ? t('hakemus.yhteinenkasittely.kysymysToast')
+        : t('hakemus.yhteinenkasittely.kysymysTallennettuToast');
       addToast({
         key: 'hakemus.yhteinenkasittely.kysymys.toaster',
-        message: t('hakemus.yhteinenkasittely.kysymysToast'),
+        message: toastMessage,
         type: 'success',
         timeMs: 2500,
       });
