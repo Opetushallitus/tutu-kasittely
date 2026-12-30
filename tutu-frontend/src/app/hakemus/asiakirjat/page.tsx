@@ -22,14 +22,19 @@ import { Muistio } from '@/src/components/Muistio';
 import { SaveRibbon } from '@/src/components/SaveRibbon';
 import { UnsavedChangesGuard } from '@/src/components/UnsavedChangesGuard';
 import {
-  alemmatTutkinnot,
   henkilotietojenLiitteet,
-  muutTutkinnot,
   oikeellisuusJaAitous,
   lopullinenPaatosSuoritukset,
   todistusAitoustarkistusLupa,
+  tutuApplyReason,
   tutkintoTaiKoulutus,
   ylinTutkinto,
+  alemmatTutkinnot,
+  muutTutkinnot,
+  paaTutkinto,
+  muutSuoritetutTutkinnot,
+  muutOpinnot,
+  hakemusKoskeeYlataso,
 } from '@/src/constants/hakemuspalveluSisalto';
 import { useHakemus } from '@/src/context/HakemusContext';
 import { AsiakirjaState, useAsiakirjat } from '@/src/hooks/useAsiakirjat';
@@ -59,8 +64,17 @@ const sisallonSuoratYlatasonOsiot = [
   henkilotietojenLiitteet,
   lopullinenPaatosSuoritukset,
 ];
-const tutkintojenYlatasonOsio = tutkintoTaiKoulutus;
-const tutkintojenAliOsiot = [ylinTutkinto, alemmatTutkinnot, muutTutkinnot];
+const hakemusKoskeeYlatasonOsio = [hakemusKoskeeYlataso];
+const paaTutkintoOsio = [paaTutkinto];
+const muutSuoritetutTutkinnotOsio = [muutSuoritetutTutkinnot];
+const muutOpinnotOsio = [muutOpinnot];
+
+const tutkintojenYlatasonOsio_vanha = tutkintoTaiKoulutus;
+const tutkintojenAliOsiot_vanha = [
+  ylinTutkinto,
+  alemmatTutkinnot,
+  muutTutkinnot,
+];
 
 export default function AsiakirjaPage() {
   const { t } = useTranslations();
@@ -147,18 +161,39 @@ const AsiakirjaHookLayer = ({
   /* -------------------------- */
   /* Haetaan liitteiden  tiedot */
   const sisalto = hakemus?.sisalto || [];
-  const tutkintojenYlaOsio = sisalto.find((item) =>
-    sisaltoItemMatchesToAny(item, [tutkintojenYlatasonOsio]),
+  const tutkintojenYlaOsio_vanha = sisalto.find((item) =>
+    sisaltoItemMatchesToAny(item, [tutkintojenYlatasonOsio_vanha]),
   )!;
-  const tutkintoSisalto = tutkintojenAliOsiot.flatMap((osio) =>
-    findSisaltoValuesByItem(osio, tutkintojenYlaOsio),
+  const tutkintoSisalto_vanha = tutkintojenAliOsiot_vanha.flatMap((osio) =>
+    findSisaltoValuesByItem(osio, tutkintojenYlaOsio_vanha),
   );
   const rajattuSisalto = sisalto.filter((item) =>
     sisaltoItemMatchesToAny(item, sisallonSuoratYlatasonOsiot),
   );
+  const hakemusKoskeeYlatasonSisalto = sisalto.find((item) =>
+    sisaltoItemMatchesToAny(item, hakemusKoskeeYlatasonOsio),
+  )!;
+  const ammattiKokemusSisalto = findSisaltoValuesByItem(
+    tutuApplyReason,
+    hakemusKoskeeYlatasonSisalto,
+  );
+  const paaTutkintoSisalto = sisalto.filter((item) =>
+    sisaltoItemMatchesToAny(item, paaTutkintoOsio),
+  )!;
+  const muutSuoritetutTutkinnotSisalto = sisalto.filter((item) =>
+    sisaltoItemMatchesToAny(item, muutSuoritetutTutkinnotOsio),
+  )!;
+  const muutOpinnotSisalto = sisalto.filter((item) =>
+    sisaltoItemMatchesToAny(item, muutOpinnotOsio),
+  )!;
+
   const asiakirjaSisalto = haeAsiakirjat([
-    ...tutkintoSisalto,
     ...rajattuSisalto,
+    ...ammattiKokemusSisalto,
+    ...paaTutkintoSisalto,
+    ...muutSuoritetutTutkinnotSisalto,
+    ...muutOpinnotSisalto,
+    ...tutkintoSisalto_vanha,
   ]);
 
   const {

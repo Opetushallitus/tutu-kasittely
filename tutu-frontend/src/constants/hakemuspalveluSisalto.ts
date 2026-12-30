@@ -49,6 +49,21 @@ export const muutTutkinnot: HakemuspalveluSisaltoId = createId(
   'muut-tutkinnot',
 );
 
+export const paaTutkinto: HakemuspalveluSisaltoId = createId(
+  'b079137e-c594-4dd6-ad3c-4633f7eb0e3f',
+  'paa-tutkinto',
+);
+
+export const muutSuoritetutTutkinnot: HakemuspalveluSisaltoId = createId(
+  '6ce0c6b8-2e66-409f-bc02-dbbe15466bdc',
+  'muut-suoritetut-tutkinnot',
+);
+
+export const muutOpinnot: HakemuspalveluSisaltoId = createId(
+  'e6a876c0-7069-484e-b5b5-dea7c3f5f1eb',
+  'muut-opinnot',
+);
+
 // Tutkinto field IDs for extracting original Ataru form values
 export const tutkintoNimiKeys = {
   tutkinto1: createId(
@@ -127,4 +142,14 @@ export const henkilotietojenLiitteet: HakemuspalveluSisaltoId = createId(
 export const eupatevyys: HakemuspalveluSisaltoId = createId(
   '1d4bb273-0889-401e-aae1-5134a12cf238',
   'eu-patevyys',
+);
+
+export const hakemusKoskeeYlataso: HakemuspalveluSisaltoId = createId(
+  '68afefd2-daff-4d74-857c-1736a54eab1b',
+  'hakemus-koskee-ylataso',
+);
+
+export const tutuApplyReason: HakemuspalveluSisaltoId = createId(
+  '97840c6c-3642-48d0-9f47-adf9ee1793cc',
+  'tutu-apply-reason',
 );
